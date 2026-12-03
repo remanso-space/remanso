@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { format } from "date-fns"
-import { computed, ref, watch } from "vue"
+import { computed, watch } from "vue"
 
 import FluxNote from "@/components/FluxNote.vue"
 import { useEditionMode } from "@/hooks/useEditionMode"
@@ -8,6 +8,7 @@ import { useGitHubContent } from "@/hooks/useGitHubContent.hook"
 import { useRouteQueryStackedNotes } from "@/hooks/useRouteQueryStackedNotes.hook"
 import { prepareNoteCache } from "@/modules/note/cache/prepareNoteCache"
 import EditNote from "@/modules/note/components/EditNote.vue"
+import { useFleetingDraft } from "@/modules/note/hooks/useFleetingDraft"
 import { useFolderNotes } from "@/modules/note/hooks/useFolderNotes"
 import { useUserRepoStore } from "@/modules/repo/store/userRepo.store"
 import { encodeUTF8ToBase64 } from "@/utils/decodeBase64ToUTF8"
@@ -25,9 +26,15 @@ const { content } = useFolderNotes(FLEETING_NOTES_FOLDER)
 
 const today = format(new Date(), "yyyy-MM-dd")
 const newContentPath = `_inbox/${today}.md`
-const initialContent = ``
-const newContent = ref(initialContent)
+const {
+  draft: newContent,
+  hasDraft,
+  clearDraft
+} = useFleetingDraft(props.user, props.repo)
 const { mode, toggleMode } = useEditionMode()
+if (hasDraft) {
+  mode.value = "edit"
+}
 
 const handleYouTube = async () => {
   if (typeof navigator === "undefined" || !navigator.clipboard?.readText) {
@@ -85,7 +92,7 @@ const store = useUserRepoStore()
 const canPush = computed(() => store.canPush)
 
 watch(mode, async (newMode) => {
-  if (newMode === "read" && newContent.value.trim() !== initialContent) {
+  if (newMode === "read" && newContent.value.trim() !== "") {
     const content = `# ${new Date().toLocaleDateString()}\n\n${
       newContent.value
     }`
@@ -99,7 +106,7 @@ watch(mode, async (newMode) => {
       return
     }
 
-    newContent.value = initialContent
+    clearDraft()
     const { saveCacheNote } = prepareNoteCache(newSha, newContentPath)
     await saveCacheNote(encodeUTF8ToBase64(content), {
       editedSha: newSha,
@@ -122,7 +129,7 @@ watch(mode, async (newMode) => {
       <h3 class="subtitle">Inbox</h3>
       <div class="actions">
         <button
-          v-if="!hasTodayNote && canPush"
+          v-if="(!hasTodayNote || newContent.trim()) && canPush"
           class="btn btn-secondary"
           @click="toggleMode"
         >
