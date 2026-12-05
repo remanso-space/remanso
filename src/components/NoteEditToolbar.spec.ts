@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest"
 
 import NoteEditToolbar from "@/components/NoteEditToolbar.vue"
 
-const subject = (props: Partial<{ canAttachAudio: boolean; busy: boolean }>) =>
+const subject = (
+  props: Partial<{ canAttachAudio: boolean; busy: boolean; dirty: boolean }>
+) =>
   mount(NoteEditToolbar, {
-    props: { canAttachAudio: true, busy: false, ...props }
+    props: { canAttachAudio: true, busy: false, dirty: true, ...props }
   })
 
 /** Fires a change on a hidden input as though the user picked `file`. */
@@ -15,8 +17,8 @@ const pickFile = (input: HTMLInputElement, file: File) => {
 }
 
 describe("NoteEditToolbar", () => {
-  it("offers image, youtube, audio and record when audio is available", () => {
-    expect(subject({}).findAll("button")).toHaveLength(4)
+  it("offers image, youtube, audio, record and save when audio is available", () => {
+    expect(subject({}).findAll("button")).toHaveLength(5)
   })
 
   // Audio only makes sense on a published note with an ATProto session; image
@@ -24,9 +26,37 @@ describe("NoteEditToolbar", () => {
   it("drops both audio actions when audio is unavailable", () => {
     const buttons = subject({ canAttachAudio: false }).findAll("button")
 
-    expect(buttons).toHaveLength(2)
+    expect(buttons).toHaveLength(3)
     expect(buttons[0].attributes("title")).toMatch(/image/i)
     expect(buttons[1].attributes("title")).toMatch(/youtube/i)
+    expect(buttons[2].attributes("title")).toMatch(/save/i)
+  })
+
+  // Saving sits with the other edit actions so it reads as part of editing,
+  // not as a stray icon in the note's sidebar.
+  it("emits save when the save button is clicked", async () => {
+    const wrapper = subject({})
+
+    await wrapper.find('button[title^="Save"]').trigger("click")
+
+    expect(wrapper.emitted("save")).toHaveLength(1)
+  })
+
+  // Leaving edit mode with nothing changed commits nothing, so the button must
+  // not promise a save it will not make.
+  it("reads as Done, not Save, while the note has no changes", () => {
+    const commit = subject({ dirty: false }).findAll("button").at(-1)!
+
+    expect(commit.text()).toBe("Done")
+    expect(commit.attributes("title")).not.toMatch(/save/i)
+  })
+
+  it("is the filled primary action once there are changes to save", () => {
+    const commit = subject({ dirty: true }).findAll("button").at(-1)!
+
+    expect(commit.text()).toBe("Save")
+    expect(commit.classes()).toContain("btn-primary")
+    expect(commit.classes()).not.toContain("btn-outline")
   })
 
   it("emits youtube when the embed button is clicked", async () => {
