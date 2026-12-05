@@ -53,7 +53,8 @@ watch(noteRecord, () => {
       query: route.query,
       hash: route.hash
     })
-    return
+    // No return: the same instance stays mounted after the replace, so the
+    // font settings below would otherwise never apply.
   }
 
   if (noteRecord.value?.value.fontFamily) {

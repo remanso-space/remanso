@@ -232,6 +232,27 @@ describe("PublicNoteView missing or misnamed notes", () => {
     expect(router.currentRoute.value.hash).toBe("#h")
   })
 
+  it("still applies the note's font size after fixing the slug", async () => {
+    document.documentElement.style.removeProperty("--font-size")
+    const record = noteResponse("Body.\n")
+    const { router } = await mountAt(
+      `/notes/${DID}/${RKEY}/old-title`,
+      {
+        ok: true,
+        json: async () => ({
+          ...record,
+          value: { ...record.value, fontSize: 14 }
+        })
+      },
+      "old-title"
+    )
+
+    expect(router.currentRoute.value.params.slug).toBe(slugify("Ma 間"))
+    expect(
+      document.documentElement.style.getPropertyValue("--font-size")
+    ).toBe("14pt")
+  })
+
   it("says in place that a gone note is no longer published", async () => {
     const { wrapper, router } = await mountAt(`/notes/${DID}/${RKEY}`, {
       ok: false,
