@@ -34,9 +34,9 @@ const page = (rkeys: string[], cursor?: string) =>
 
 const loadMore = (wrapper: ReturnType<typeof mount>) =>
   (
-    wrapper.findComponent(PublicNoteList).props("onLoadMore") as () => Promise<
-      void
-    >
+    wrapper
+      .findComponent(PublicNoteList)
+      .props("onLoadMore") as () => Promise<void>
   )()
 
 describe("PublicNoteListByDidView", () => {

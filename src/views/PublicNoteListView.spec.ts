@@ -37,7 +37,11 @@ const mountOn = async (tab: "all" | "following") => {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: "/pub", name: "PublicNoteListView", component: { template: "<div />" } }
+      {
+        path: "/pub",
+        name: "PublicNoteListView",
+        component: { template: "<div />" }
+      }
     ]
   })
   await router.push(tab === "following" ? "/pub?tab=following" : "/pub")
