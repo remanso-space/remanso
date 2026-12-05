@@ -11,11 +11,16 @@ export function usePublicNoteList(options?: UsePublicNoteListOptions) {
   const isLoading = ref(false)
   const notes = ref<PublicNoteListItem[]>([])
   const cursor = ref<string | null | undefined>(null)
-  const canLoadMore = computed(() => cursor.value !== undefined)
+  const error = ref<Error | null>(null)
+  const hasLoaded = ref(false)
+  const canLoadMore = computed(
+    () => error.value === null && cursor.value !== undefined
+  )
 
   const onLoadMore = async () => {
     if (isLoading.value) return
     isLoading.value = true
+    error.value = null
 
     const path = options?.did?.value ? `/${options.did.value}/notes` : "/notes"
     const noteAPI = new URL(path, "https://api.remanso.space")
@@ -24,13 +29,27 @@ export function usePublicNoteList(options?: UsePublicNoteListOptions) {
       noteAPI.searchParams.set("cursor", cursor.value)
     }
 
-    const response = await fetch(noteAPI)
-    const data: { notes: PublicNoteListItem[]; cursor: string | undefined } =
-      await response.json()
+    try {
+      const response = await fetch(noteAPI)
+      if (!response.ok) {
+        throw new Error(`Public notes request failed (${response.status})`)
+      }
+      const data: { notes: PublicNoteListItem[]; cursor: string | undefined } =
+        await response.json()
 
-    notes.value.push(...data.notes)
-    cursor.value = data.cursor
-    isLoading.value = false
+      notes.value.push(...data.notes)
+      cursor.value = data.cursor
+      hasLoaded.value = true
+    } catch (e) {
+      error.value = e instanceof Error ? e : new Error(String(e))
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  const retry = () => {
+    error.value = null
+    return onLoadMore()
   }
 
   const { authors, getAuthor } = useNoteAuthors(notes)
@@ -40,6 +59,9 @@ export function usePublicNoteList(options?: UsePublicNoteListOptions) {
     isLoading,
     canLoadMore,
     onLoadMore,
+    error,
+    hasLoaded,
+    retry,
     authors,
     getAuthor
   }

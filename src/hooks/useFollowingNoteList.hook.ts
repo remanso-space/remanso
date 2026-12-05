@@ -10,8 +10,11 @@ export function useFollowingNoteList(
   const isLoading = ref(false)
   const notes = ref<PublicNoteListItem[]>([])
   const cursor = ref<string | null | undefined>(null)
+  const error = ref<Error | null>(null)
+  const hasLoaded = ref(false)
   const canLoadMore = computed(
-    () => dids.value.size > 0 && cursor.value !== undefined
+    () =>
+      error.value === null && dids.value.size > 0 && cursor.value !== undefined
   )
 
   const onLoadMore = async () => {
@@ -19,6 +22,7 @@ export function useFollowingNoteList(
     if (dids.value.size === 0) return
 
     isLoading.value = true
+    error.value = null
 
     const body: { dids: string[]; limit: number; cursor?: string } = {
       dids: [...dids.value],
@@ -29,18 +33,32 @@ export function useFollowingNoteList(
       body.cursor = cursor.value
     }
 
-    const response = await fetch("https://api.remanso.space/notes/feed", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    })
+    try {
+      const response = await fetch("https://api.remanso.space/notes/feed", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      })
+      if (!response.ok) {
+        throw new Error(`Following feed request failed (${response.status})`)
+      }
 
-    const data: { notes: PublicNoteListItem[]; cursor?: string } =
-      await response.json()
+      const data: { notes: PublicNoteListItem[]; cursor?: string } =
+        await response.json()
 
-    notes.value.push(...data.notes)
-    cursor.value = data.cursor
-    isLoading.value = false
+      notes.value.push(...data.notes)
+      cursor.value = data.cursor
+      hasLoaded.value = true
+    } catch (e) {
+      error.value = e instanceof Error ? e : new Error(String(e))
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  const retry = () => {
+    error.value = null
+    return onLoadMore()
   }
 
   watch(dids, (newDids) => {
@@ -58,5 +76,14 @@ export function useFollowingNoteList(
 
   const { getAuthor } = useNoteAuthors(notes)
 
-  return { notes, isLoading, canLoadMore, onLoadMore, getAuthor }
+  return {
+    notes,
+    isLoading,
+    canLoadMore,
+    onLoadMore,
+    error,
+    hasLoaded,
+    retry,
+    getAuthor
+  }
 }
