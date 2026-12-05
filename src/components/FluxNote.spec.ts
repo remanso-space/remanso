@@ -6,6 +6,7 @@ const { storeState } = vi.hoisted(() => ({
   storeState: {} as {
     files: unknown[]
     filesLoaded: boolean
+    filesError: "auth" | "network" | null
     loadError: "auth" | "network" | null
     readme: string | null | undefined
     setUserRepo: ReturnType<typeof vi.fn>
@@ -81,6 +82,7 @@ const reset = () => {
     reactive({
       files: [],
       filesLoaded: false,
+      filesError: null,
       loadError: null,
       readme: undefined,
       setUserRepo: vi.fn(),
@@ -102,6 +104,7 @@ describe("FluxNote with assembled content", () => {
   })
 
   it("shows the network error when the tree could not be fetched", () => {
+    storeState.filesError = "network"
     storeState.loadError = "network"
     const wrapper = mountAssembled("")
 
@@ -109,6 +112,14 @@ describe("FluxNote with assembled content", () => {
     expect(wrapper.find(".skeleton").exists()).toBe(false)
     expect(wrapper.text()).not.toContain("private")
     expect(wrapper.text()).not.toContain("not accessible")
+  })
+
+  it("keeps loading while only the README failed", () => {
+    storeState.loadError = "auth"
+    const wrapper = mountAssembled("")
+
+    expect(wrapper.find(".skeleton").exists()).toBe(true)
+    expect(wrapper.find(".repo-network-error").exists()).toBe(false)
   })
 
   it("shows the empty state once the tree is loaded and the list is empty", () => {
@@ -143,6 +154,7 @@ describe("FluxNote with assembled content", () => {
       for (const loadError of [null, "auth", "network"] as const) {
         for (const filesLoaded of [false, true]) {
           storeState.loadError = loadError
+          storeState.filesError = loadError
           storeState.filesLoaded = filesLoaded
           const wrapper = mountAssembled("")
           expect(wrapper.text()).not.toContain("private")

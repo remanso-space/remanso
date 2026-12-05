@@ -20,6 +20,7 @@ const { todoSync, storeState, createFile } = vi.hoisted(() => ({
     files: [] as unknown[],
     canPush: true,
     filesLoaded: true,
+    filesError: null as "auth" | "network" | null,
     loadError: null as "auth" | "network" | null
   },
   createFile: vi.fn()
@@ -75,6 +76,7 @@ beforeEach(() => {
   storeState.files = []
   storeState.canPush = true
   storeState.filesLoaded = true
+  storeState.filesError = null
   storeState.loadError = null
 })
 
@@ -163,7 +165,7 @@ describe("TodoNotes", () => {
   it("says GitHub is unreachable instead of offering to create the file", async () => {
     todoSync.exists = ref(false) as never
     storeState.filesLoaded = false
-    storeState.loadError = "network"
+    storeState.filesError = "network"
 
     const wrapper = factory()
     await flushPromises()
@@ -173,5 +175,17 @@ describe("TodoNotes", () => {
     )
     expect(wrapper.text()).not.toContain("Create todo.txt")
     expect(wrapper.find(".skeleton").exists()).toBe(false)
+  })
+
+  it("keeps waiting when only the README failed", async () => {
+    todoSync.exists = ref(false) as never
+    storeState.filesLoaded = false
+    storeState.loadError = "auth"
+
+    const wrapper = factory()
+    await flushPromises()
+
+    expect(wrapper.find(".skeleton").exists()).toBe(true)
+    expect(wrapper.text()).not.toContain("Couldn't load")
   })
 })

@@ -429,6 +429,37 @@ describe("userRepo store — setUserRepo", () => {
       expect(store.filesLoaded).toBe(false)
     })
 
+    it("keeps a README failure out of the file tree's error", async () => {
+      vi.mocked(getFiles).mockImplementation(() => new Promise(() => {}))
+      vi.mocked(getMainReadme).mockRejectedValue(
+        Object.assign(new Error("Not Found"), { status: 404 })
+      )
+      vi.spyOn(console, "warn").mockImplementation(() => {})
+
+      const store = useUserRepoStore()
+      await store.setUserRepo("alice", "notes")
+      await flushAsync()
+      await flushAsync()
+
+      expect(store.loadError).toBe("auth")
+      expect(store.filesError).toBeNull()
+    })
+
+    it("records a getFiles failure as the file tree's error", async () => {
+      vi.mocked(getFiles).mockRejectedValue(new TypeError("Failed to fetch"))
+      vi.spyOn(console, "warn").mockImplementation(() => {})
+
+      const store = useUserRepoStore()
+      store.filesError = "auth"
+      const pending = store.setUserRepo("alice", "notes")
+      expect(store.filesError).toBeNull()
+      await pending
+      await flushAsync()
+      await flushAsync()
+
+      expect(store.filesError).toBe("network")
+    })
+
     it("resetFiles drops it to false", () => {
       const store = useUserRepoStore()
       store.filesLoaded = true

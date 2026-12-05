@@ -25,6 +25,10 @@ interface State {
    * still being in flight: an empty folder and a tree not loaded yet both look
    * like `[]`. */
   filesLoaded: boolean
+  /** Why the file tree could not be fetched. Kept apart from `loadError`, which
+   * the README fetch also sets: a repo without a README says nothing about its
+   * tree. */
+  filesError: RepoLoadError
   readme?: string | null
   userSettings?: UserSettings | null
   needToLogin: boolean
@@ -60,6 +64,7 @@ export const useUserRepoStore = defineStore("USER_REPO_STATE", {
     repo: "",
     files: [],
     filesLoaded: false,
+    filesError: null,
     readme: undefined,
     userSettings: undefined,
     needToLogin: false,
@@ -99,6 +104,7 @@ export const useUserRepoStore = defineStore("USER_REPO_STATE", {
       this.loadError = null
       this.canPush = false
       this.filesLoaded = false
+      this.filesError = null
 
       let lsLayout: Partial<UserSettings> = {}
       try {
@@ -231,6 +237,7 @@ export const useUserRepoStore = defineStore("USER_REPO_STATE", {
           if (requestId !== this._requestId) return
           console.warn("getFiles failed", error)
           this.loadError = classifyLoadError(error)
+          this.filesError = this.loadError
         })
 
       getCachedMainReadme(user, repo)
@@ -292,6 +299,7 @@ export const useUserRepoStore = defineStore("USER_REPO_STATE", {
     resetFiles() {
       this.files = []
       this.filesLoaded = false
+      this.filesError = null
       this.readme = null
       this.canPush = false
     },

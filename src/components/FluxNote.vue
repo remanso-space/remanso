@@ -89,8 +89,8 @@ const contentState = computed<ContentState>(() => {
     if (!props.withContent) return "none"
     if (hasContent.value) return "content"
     if (store.filesLoaded) return "empty"
-    if (store.loadError === "network") return "network-error"
-    if (store.loadError) return "load-error"
+    if (store.filesError === "network") return "network-error"
+    if (store.filesError) return "load-error"
     return "loading"
   }
 

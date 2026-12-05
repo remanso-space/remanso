@@ -366,9 +366,9 @@ const syncLabel = computed(() => {
       </p>
 
       <template v-if="!hasTodoFile && !store.filesLoaded">
-        <div v-if="store.loadError" class="card bg-base-200">
+        <div v-if="store.filesError" class="card bg-base-200">
           <div class="card-body items-center text-center">
-            <p v-if="store.loadError === 'network'">
+            <p v-if="store.filesError === 'network'">
               Couldn't reach GitHub. Check your connection.
             </p>
             <p v-else>Couldn't load this repository's files.</p>
