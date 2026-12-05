@@ -248,9 +248,9 @@ describe("PublicNoteView missing or misnamed notes", () => {
     )
 
     expect(router.currentRoute.value.params.slug).toBe(slugify("Ma 間"))
-    expect(
-      document.documentElement.style.getPropertyValue("--font-size")
-    ).toBe("14pt")
+    expect(document.documentElement.style.getPropertyValue("--font-size")).toBe(
+      "14pt"
+    )
   })
 
   it("says in place that a gone note is no longer published", async () => {

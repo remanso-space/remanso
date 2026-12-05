@@ -16,7 +16,12 @@ const route = useRoute()
 const router = useRouter()
 
 const { did, isLoggedIn } = useAtprotoLogin()
-const { follows } = useFollows(did)
+const {
+  follows,
+  loaded: followsLoaded,
+  error: followsError,
+  reload: reloadFollows
+} = useFollows(did)
 
 const tab = computed<"all" | "following">({
   get: () => (route.query.tab === "following" ? "following" : "all"),
@@ -32,6 +37,23 @@ const all = usePublicNoteList()
 const following = useFollowingNoteList(follows, followingEnabled)
 
 const current = computed(() => (tab.value === "all" ? all : following))
+
+// The following feed is never asked when the follows themselves failed or are
+// empty, so those two cases have to be read off the follows.
+const listError = computed(() =>
+  tab.value === "following" && followsError.value
+    ? followsError.value
+    : current.value.error.value
+)
+const listEmpty = computed(() =>
+  tab.value === "following" && followsLoaded.value && follows.value.size === 0
+    ? true
+    : current.value.hasLoaded.value && current.value.notes.value.length === 0
+)
+const retryList = () =>
+  tab.value === "following" && followsError.value
+    ? reloadFollows()
+    : current.value.retry()
 
 const openProfile = () => {
   ;(document.getElementById("profile_modal") as HTMLDialogElement)?.showModal()
@@ -112,14 +134,11 @@ const openProfile = () => {
       </template>
     </PublicNoteList>
 
-    <div v-if="current.error.value" class="list-state">
+    <div v-if="listError" class="list-state">
       <p>Couldn't load public notes. Check your connection.</p>
-      <button class="btn retry" @click="current.retry">Try again</button>
+      <button class="btn retry" @click="retryList">Try again</button>
     </div>
-    <p
-      v-else-if="current.hasLoaded.value && current.notes.value.length === 0"
-      class="list-state"
-    >
+    <p v-else-if="listEmpty" class="list-state">
       {{
         tab === "all"
           ? "No published notes yet."

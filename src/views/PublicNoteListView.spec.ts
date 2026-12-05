@@ -9,8 +9,15 @@ vi.mock("@/modules/atproto/getAuthor", () => ({
 vi.mock("vue-atproto-login", () => ({
   useAtprotoLogin: () => ({ did: ref("did:plc:me"), isLoggedIn: ref(true) })
 }))
+// Read lazily by the mock below, once this module has run.
+const followsState = {
+  follows: ref(new Set(["did:plc:a"])),
+  loaded: ref(true),
+  error: ref<Error | null>(null),
+  reload: vi.fn()
+}
 vi.mock("@/hooks/useFollows.hook", () => ({
-  useFollows: () => ({ follows: ref(new Set(["did:plc:a"])) })
+  useFollows: () => followsState
 }))
 vi.mock("@/components/HomeButton.vue", () => ({
   default: { template: "<button />" }
@@ -64,6 +71,31 @@ describe("PublicNoteListView", () => {
   beforeEach(() => {
     fetchMock.mockReset()
     vi.stubGlobal("fetch", fetchMock)
+    followsState.follows.value = new Set(["did:plc:a"])
+    followsState.loaded.value = true
+    followsState.error.value = null
+    followsState.reload.mockReset()
+  })
+
+  it("says nobody followed has published when you follow no one", async () => {
+    followsState.follows.value = new Set()
+    const wrapper = await mountOn("following")
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain("Nobody you follow has published yet.")
+  })
+
+  it("offers to try again when the follows cannot be fetched", async () => {
+    followsState.follows.value = new Set()
+    followsState.loaded.value = false
+    followsState.error.value = new Error("offline")
+    const wrapper = await mountOn("following")
+
+    expect(wrapper.text()).toContain(
+      "Couldn't load public notes. Check your connection."
+    )
+    await wrapper.find("button.retry").trigger("click")
+    expect(followsState.reload).toHaveBeenCalled()
   })
 
   for (const tab of ["all", "following"] as const) {
