@@ -777,6 +777,14 @@ $border-color: rgba(18, 19, 58, 0.2);
     display: flex;
     flex-direction: column;
     min-height: 0;
+    // Entering edit mode swaps rendered prose for raw markdown: a short fade
+    // softens the cut. Opacity only, the pane is too large a surface to move.
+    // Leaving has no counterpart, so Done, Save and Esc land at once.
+    transition: opacity var(--dur-fast) var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+    }
 
     > :last-child {
       flex: 1;
