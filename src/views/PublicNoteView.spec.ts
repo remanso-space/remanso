@@ -1,10 +1,12 @@
 import { flushPromises, mount } from "@vue/test-utils"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { createMemoryHistory, createRouter } from "vue-router"
+import { createMemoryHistory, createRouter, RouterLink } from "vue-router"
 
 import { getAuthor } from "@/modules/atproto/getAuthor"
 import type { ResolvedRecording } from "@/modules/atproto/recording.types"
 import { resolveRecording } from "@/modules/atproto/resolveRecording"
+import { errorMessage } from "@/utils/notif"
+import { slugify } from "@/utils/slugify"
 
 import PublicNoteView from "./PublicNoteView.vue"
 
@@ -159,5 +161,90 @@ describe("PublicNoteView recording slot", () => {
         .find(`.note-display .recording-block[data-at-uri="${RECORDING_URI}"]`)
         .exists()
     ).toBe(true)
+  })
+})
+
+const mountAt = async (
+  path: string,
+  response: Partial<Response>,
+  slug?: string
+) => {
+  vi.mocked(fetch).mockResolvedValue(response as Response)
+
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        path: "/notes/:shortDid/:rkey/:slug?",
+        name: "PublicNoteView",
+        component: { template: "<div />" }
+      },
+      {
+        path: "/notes/:shortDid",
+        name: "PublicNoteListByDidView",
+        component: { template: "<div />" }
+      },
+      {
+        path: "/:pathMatch(.*)*",
+        name: "SpaceCowboy",
+        component: { template: "<div />" }
+      }
+    ]
+  })
+  await router.push(path)
+  await router.isReady()
+
+  const wrapper = mount(PublicNoteView, {
+    props: { shortDid: DID, rkey: RKEY, slug },
+    // The real link, so its href proves where it leads.
+    global: { plugins: [router], stubs: { "router-link": RouterLink } }
+  })
+
+  await flushPromises()
+  await flushPromises()
+  await flushPromises()
+
+  return { wrapper, router }
+}
+
+describe("PublicNoteView missing or misnamed notes", () => {
+  beforeEach(() => {
+    vi.stubGlobal("fetch", vi.fn())
+    vi.mocked(getAuthor).mockReset()
+    vi.mocked(getAuthor).mockResolvedValue({
+      handle: "jean.example",
+      pds: "https://eurosky.social"
+    })
+    vi.mocked(resolveRecording).mockReset()
+    vi.mocked(resolveRecording).mockResolvedValue(null)
+  })
+
+  it("replaces a stale slug with the canonical one", async () => {
+    const { router } = await mountAt(
+      `/notes/${DID}/${RKEY}/old-title?x=1#h`,
+      { ok: true, json: async () => noteResponse("Body.\n") },
+      "old-title"
+    )
+
+    expect(router.currentRoute.value.name).toBe("PublicNoteView")
+    expect(router.currentRoute.value.params.slug).toBe(slugify("Ma 間"))
+    expect(router.currentRoute.value.query).toEqual({ x: "1" })
+    expect(router.currentRoute.value.hash).toBe("#h")
+  })
+
+  it("says in place that a gone note is no longer published", async () => {
+    const { wrapper, router } = await mountAt(`/notes/${DID}/${RKEY}`, {
+      ok: false,
+      status: 404
+    })
+
+    expect(router.currentRoute.value.name).toBe("PublicNoteView")
+    const article = wrapper.find(".note.article")
+    expect(article.text()).toContain("This note is no longer published.")
+    expect(article.find(".skeleton").exists()).toBe(false)
+    const link = article.find("a.more-from-author")
+    expect(link.text()).toBe("More from this author")
+    expect(link.attributes("href")).toBe(`/notes/${DID}`)
+    expect(errorMessage).not.toHaveBeenCalled()
   })
 })

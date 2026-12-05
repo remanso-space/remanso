@@ -1,5 +1,5 @@
 import { computedAsync } from "@vueuse/core"
-import { computed, ComputedRef, ref, watch } from "vue"
+import { computed, ComputedRef, ref } from "vue"
 
 import { markdownBuilder } from "@/hooks/useMarkdown.hook"
 import { useNoteRecording } from "@/hooks/useNoteRecording.hook"
@@ -7,7 +7,6 @@ import { getAuthor } from "@/modules/atproto/getAuthor"
 import { getUrl } from "@/modules/atproto/getUrl"
 import type { PublicNoteRecord } from "@/modules/atproto/publicNote.types"
 import { withATProtoImages } from "@/modules/atproto/withATProtoImages"
-import { errorMessage } from "@/utils/notif"
 import { stripLeadingTitle } from "@/utils/stripLeadingTitle"
 
 interface UsePublicNoteRecordOptions {
@@ -43,12 +42,6 @@ export const usePublicNoteRecord = (
       return null
     }
     return response.json() as Promise<PublicNoteRecord>
-  })
-
-  watch(noteNotFound, (notFound) => {
-    if (notFound) {
-      errorMessage("This note no longer exists.")
-    }
   })
 
   const { toHTML } = markdownBuilder()

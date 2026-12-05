@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTitle } from "@vueuse/core"
 import { computed, onMounted, ref, watch } from "vue"
-import { useRouter } from "vue-router"
+import { useRoute, useRouter } from "vue-router"
 
 import HomeButton from "@/components/HomeButton.vue"
 import RecordingPlayer from "@/components/RecordingPlayer.vue"
@@ -21,6 +21,7 @@ import { slugify } from "@/utils/slugify"
 
 const props = defineProps<{ shortDid: string; rkey: string; slug?: string }>()
 const router = useRouter()
+const route = useRoute()
 const did = computed(() => fromShortDid(props.shortDid))
 const rkey = computed(() => props.rkey)
 
@@ -35,19 +36,23 @@ const {
   showRecording
 } = usePublicNoteRecord(did, rkey, { stripTitle: true })
 
-watch(noteNotFound, (notFound) => {
-  if (notFound) {
-    router.replace({ name: "SpaceCowboy" })
-  }
-})
-
 watch(noteRecord, () => {
   if (
     noteRecord.value?.value.title &&
     props.slug &&
     props.slug !== slugify(noteRecord.value.value.title)
   ) {
-    router.replace({ name: "SpaceCowboy" })
+    // A renamed note keeps its rkey: send the old link to the current slug.
+    router.replace({
+      name: "PublicNoteView",
+      params: {
+        shortDid: props.shortDid,
+        rkey: props.rkey,
+        slug: slugify(noteRecord.value.value.title)
+      },
+      query: route.query,
+      hash: route.hash
+    })
     return
   }
 
@@ -149,8 +154,21 @@ useMarkdownPostRender(content, () => ".public-note-view .note-display", {
         :recording="recording"
       />
 
-      <article class="note-display" v-if="content" v-html="content"></article>
-      <skeleton-loader v-else-if="!noteNotFound" />
+      <div v-if="noteNotFound" class="note-gone">
+        <p>This note is no longer published.</p>
+        <router-link
+          :to="{ name: 'PublicNoteListByDidView', params: { shortDid } }"
+          class="link more-from-author"
+        >
+          More from this author
+        </router-link>
+      </div>
+      <article
+        class="note-display"
+        v-else-if="content"
+        v-html="content"
+      ></article>
+      <skeleton-loader v-else />
     </div>
     <stacked-public-note
       v-for="(stackedNote, index) in stackedNotes"
@@ -194,6 +212,19 @@ useMarkdownPostRender(content, () => ".public-note-view .note-display", {
 
   .heading-1 {
     display: inline-block;
+  }
+
+  .note-gone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 3rem;
+    text-align: center;
+  }
+
+  .more-from-author {
+    color: var(--link-accent);
   }
 
   .repo-title {
