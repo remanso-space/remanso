@@ -57,12 +57,18 @@ export default defineConfig(({ command }) => {
         workbox: {
           // ~200 grammars, 3MB no note may ever ask for: cache each one the
           // first time it is fetched instead.
-          globIgnores: [`**/${SHIKI_LAZY_DIR}/**`],
+          // Same for the 1 MB map engine only `:::road-trip:::` loads.
+          globIgnores: [`**/${SHIKI_LAZY_DIR}/**`, "**/maplibre-gl*"],
           runtimeCaching: [
             {
               urlPattern: new RegExp(`/assets/${SHIKI_LAZY_DIR}/`),
               handler: "CacheFirst",
               options: { cacheName: SHIKI_LAZY_DIR }
+            },
+            {
+              urlPattern: /\/assets\/maplibre-gl/,
+              handler: "CacheFirst",
+              options: { cacheName: "maplibre-gl" }
             }
           ]
         },
