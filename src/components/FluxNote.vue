@@ -67,8 +67,39 @@ const renderedContent = computed(() =>
     : store.readme
 )
 
-const isLoading = computed(() => renderedContent.value === undefined)
 const hasContent = computed(() => !!renderedContent.value)
+
+type ContentState =
+  | "loading"
+  | "network-error"
+  | "load-error"
+  | "not-found"
+  | "empty"
+  | "content"
+  | "none"
+
+/**
+ * A `content` prop is a list the parent assembled from the file tree (Inbox,
+ * Drafts): when it is empty the folder may be empty or the tree may still be in
+ * flight, and neither says anything about the repo being private. Only the
+ * README path can tell a repo is not accessible.
+ */
+const contentState = computed<ContentState>(() => {
+  if (props.content !== null) {
+    if (!props.withContent) return "none"
+    if (hasContent.value) return "content"
+    if (store.filesLoaded) return "empty"
+    if (store.loadError === "network") return "network-error"
+    if (store.loadError) return "load-error"
+    return "loading"
+  }
+
+  if (renderedContent.value === undefined) return "loading"
+  if (!props.withContent) return "none"
+  if (hasContent.value) return "content"
+  if (store.loadError === "network") return "network-error"
+  return "not-found"
+})
 
 useMarkdownPostRender(renderedContent, () => ".note-display", {
   onReady: () => listenToClick(),
@@ -123,15 +154,23 @@ onUnmounted(() => {
         <cache-all-notes />
       </div>
       <slot />
-      <skeleton-loader v-if="isLoading" />
+      <skeleton-loader v-if="contentState === 'loading'" />
       <div
-        v-else-if="withContent && !hasContent && store.loadError === 'network'"
+        v-else-if="
+          contentState === 'network-error' || contentState === 'load-error'
+        "
         class="repo-network-error"
       >
-        <p>Couldn't reach GitHub. Check your connection.</p>
+        <p v-if="contentState === 'network-error'">
+          Couldn't reach GitHub. Check your connection.
+        </p>
+        <p v-else>Couldn't load this repository's files.</p>
         <button class="btn btn-primary" @click="retryLoad">Retry</button>
       </div>
-      <div v-else-if="withContent && !hasContent" class="repo-not-found">
+      <div v-else-if="contentState === 'empty'" class="repo-empty">
+        <slot name="empty"><p>Nothing here yet.</p></slot>
+      </div>
+      <div v-else-if="contentState === 'not-found'" class="repo-not-found">
         <template v-if="isLogged">
           <p>This repository is not accessible.</p>
         </template>
@@ -141,7 +180,7 @@ onUnmounted(() => {
         </template>
       </div>
       <p
-        v-else-if="withContent && hasContent"
+        v-else-if="contentState === 'content'"
         class="note-display"
         v-html="renderedContent"
       />
@@ -280,6 +319,12 @@ $header-height: 40px;
     gap: 1rem;
     padding: 2rem 0;
     color: var(--color-base-content);
+  }
+
+  .repo-empty {
+    padding: 2rem 0;
+    text-align: center;
+    opacity: 0.7;
   }
 
   .note-display {

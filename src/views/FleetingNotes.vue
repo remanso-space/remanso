@@ -168,6 +168,7 @@ watch(mode, async (newMode) => {
           </div>
         </div>
       </div>
+      <template #empty><p>Your inbox is empty.</p></template>
     </flux-note>
   </div>
 </template>

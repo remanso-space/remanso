@@ -16,6 +16,7 @@ const { content } = useFolderNotes(DRAFT_FOLDER)
   <div class="draft-notes">
     <flux-note key="draft-notes" :user="user" :repo="repo" :content="content">
       <h3 class="subtitle is-3">Drafts</h3>
+      <template #empty><p>No drafts yet.</p></template>
     </flux-note>
   </div>
 </template>
