@@ -23,8 +23,15 @@ const classNameId = computed(() => didrkey.value.replaceAll(":", "-"))
 
 const index = computed(() => props.index)
 
-const { author, title, content, recording, showRecording } =
-  usePublicNoteRecord(did, rkey)
+const {
+  author,
+  noteNotFound,
+  title,
+  content,
+  recording,
+  recordingAtUri,
+  showRecording
+} = usePublicNoteRecord(did, rkey)
 
 const className = computed(() => `stacked-note-${props.index}`)
 const titleClassName = computed(() => `title-${className.value}`)
@@ -78,11 +85,11 @@ useMarkdownPostRender(content, () => `.note-${classNameId.value}`, {
         :alt="title ?? ''"
         :recording="recording"
       />
-      <div v-if="noteNotFound" class="alert alert-error">
-        This note no longer exists.
-      </div>
+      <p v-if="noteNotFound" class="note-gone">
+        This note is no longer published.
+      </p>
       <div class="note-content" v-else-if="content" v-html="content"></div>
-      <skeleton-loader v-else-if="!noteNotFound" />
+      <skeleton-loader v-else />
     </section>
   </div>
 </template>
@@ -103,6 +110,11 @@ $border-color: rgba(18, 19, 58, 0.2);
   section {
     padding: 0 0.5rem;
   }
+}
+
+.note-gone {
+  margin-top: 3rem;
+  opacity: 0.7;
 }
 
 .offline-ready {
