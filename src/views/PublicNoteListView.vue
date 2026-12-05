@@ -31,6 +31,8 @@ const followingEnabled = computed(() => tab.value === "following")
 const all = usePublicNoteList()
 const following = useFollowingNoteList(follows, followingEnabled)
 
+const current = computed(() => (tab.value === "all" ? all : following))
+
 const openProfile = () => {
   ;(document.getElementById("profile_modal") as HTMLDialogElement)?.showModal()
 }
@@ -110,6 +112,21 @@ const openProfile = () => {
       </template>
     </PublicNoteList>
 
+    <div v-if="current.error.value" class="list-state">
+      <p>Couldn't load public notes. Check your connection.</p>
+      <button class="btn retry" @click="current.retry">Try again</button>
+    </div>
+    <p
+      v-else-if="current.hasLoaded.value && current.notes.value.length === 0"
+      class="list-state"
+    >
+      {{
+        tab === "all"
+          ? "No published notes yet."
+          : "Nobody you follow has published yet."
+      }}
+    </p>
+
     <profile-modal />
   </main>
 </template>
@@ -128,6 +145,18 @@ const openProfile = () => {
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
+  }
+
+  .list-state {
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 2rem 0;
+    text-align: center;
   }
 
   .tabs {

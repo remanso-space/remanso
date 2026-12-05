@@ -1,0 +1,123 @@
+import { flushPromises, mount } from "@vue/test-utils"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { ref } from "vue"
+import { createMemoryHistory, createRouter } from "vue-router"
+
+vi.mock("@/modules/atproto/getAuthor", () => ({
+  getAuthors: vi.fn(async () => new Map())
+}))
+vi.mock("vue-atproto-login", () => ({
+  useAtprotoLogin: () => ({ did: ref("did:plc:me"), isLoggedIn: ref(true) })
+}))
+vi.mock("@/hooks/useFollows.hook", () => ({
+  useFollows: () => ({ follows: ref(new Set(["did:plc:a"])) })
+}))
+vi.mock("@/components/HomeButton.vue", () => ({
+  default: { template: "<button />" }
+}))
+vi.mock("@/components/UserPill.vue", () => ({
+  default: { template: "<div />" }
+}))
+vi.mock("@/components/ProfileModal.vue", () => ({
+  default: { template: "<div />" }
+}))
+vi.mock("@/components/PublicNoteList.vue", () => ({
+  default: {
+    props: ["notes", "canLoadMore", "onLoadMore"],
+    template:
+      '<ul class="public-note-list"><li v-for="n in notes" :key="n.rkey">{{ n.title }}</li></ul>'
+  }
+}))
+
+import PublicNoteList from "@/components/PublicNoteList.vue"
+
+import PublicNoteListView from "./PublicNoteListView.vue"
+
+const mountOn = async (tab: "all" | "following") => {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: "/pub", name: "PublicNoteListView", component: { template: "<div />" } }
+    ]
+  })
+  await router.push(tab === "following" ? "/pub?tab=following" : "/pub")
+  await router.isReady()
+
+  const wrapper = mount(PublicNoteListView, {
+    global: { plugins: [router] }
+  })
+  const onLoadMore = wrapper
+    .findComponent(PublicNoteList)
+    .props("onLoadMore") as () => Promise<void>
+  void onLoadMore()
+  await flushPromises()
+  return wrapper
+}
+
+describe("PublicNoteListView", () => {
+  const fetchMock = vi.fn()
+
+  beforeEach(() => {
+    fetchMock.mockReset()
+    vi.stubGlobal("fetch", fetchMock)
+  })
+
+  for (const tab of ["all", "following"] as const) {
+    it(`offers to try again when the ${tab} feed fails`, async () => {
+      fetchMock.mockRejectedValue(new TypeError("Failed to fetch"))
+      const wrapper = await mountOn(tab)
+
+      expect(wrapper.text()).toContain(
+        "Couldn't load public notes. Check your connection."
+      )
+      const retry = wrapper.find("button.retry")
+      expect(retry.text()).toBe("Try again")
+
+      fetchMock.mockReset()
+      fetchMock.mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          notes: [{ did: "did:plc:a", rkey: "1", title: "One" }]
+        })
+      })
+      await retry.trigger("click")
+      await flushPromises()
+
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      expect(wrapper.text()).not.toContain("Couldn't load public notes.")
+      expect(wrapper.findAll("li")).toHaveLength(1)
+    })
+  }
+
+  it("says so when nothing is published", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ notes: [] })
+    })
+    const wrapper = await mountOn("all")
+
+    expect(wrapper.text()).toContain("No published notes yet.")
+  })
+
+  it("says so when nobody followed has published", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ notes: [] })
+    })
+    const wrapper = await mountOn("following")
+
+    expect(wrapper.text()).toContain("Nobody you follow has published yet.")
+    expect(wrapper.text()).not.toContain("No published notes yet.")
+  })
+
+  it("shows no empty line before the first page answers", async () => {
+    fetchMock.mockReturnValue(new Promise(() => {}))
+    const wrapper = await mountOn("all")
+
+    expect(wrapper.text()).not.toContain("No published notes yet.")
+    expect(wrapper.text()).not.toContain("Couldn't load")
+  })
+})

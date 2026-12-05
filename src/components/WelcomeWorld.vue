@@ -94,15 +94,23 @@ const showReviewCard = computed(
 
 const {
   notes: publicNotes,
-  isLoading: publicNotesLoading,
+  error: publicNotesError,
+  hasLoaded: publicNotesHasLoaded,
   onLoadMore: loadPublicNotes,
+  retry: retryPublicNotes,
   getAuthor: getPublicAuthor
 } = usePublicNoteList()
 const recentPublicNotes = computed(() => publicNotes.value.slice(0, 5))
 const sidebarPublicNotes = computed(() => publicNotes.value.slice(0, 3))
 const hasPublicNotes = computed(() => recentPublicNotes.value.length > 0)
-const publicNotesLoadFailed = computed(
-  () => !publicNotesLoading.value && publicNotes.value.length === 0
+// Pending until the first page answers, including the render before onMounted
+// starts the load: an empty list then means "not asked yet", not "empty".
+const publicNotesPending = computed(
+  () => !publicNotesHasLoaded.value && !publicNotesError.value
+)
+const publicNotesLoadFailed = computed(() => !!publicNotesError.value)
+const publicNotesEmpty = computed(
+  () => publicNotesHasLoaded.value && publicNotes.value.length === 0
 )
 const formatPublicDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, {
@@ -305,7 +313,7 @@ onMounted(() => {
                 </li>
               </ul>
               <ul
-                v-else-if="publicNotesLoading"
+                v-else-if="publicNotesPending"
                 class="network-side-list"
                 aria-hidden="true"
               >
@@ -314,6 +322,15 @@ onMounted(() => {
                   <span class="skel skel-date" />
                 </li>
               </ul>
+              <div v-else-if="publicNotesLoadFailed" class="network-empty">
+                <p>Couldn't load public notes. Check your connection.</p>
+                <button class="hw-btn retry" @click="retryPublicNotes">
+                  Try again
+                </button>
+              </div>
+              <div v-else-if="publicNotesEmpty" class="network-empty">
+                Nothing has drifted in yet.
+              </div>
               <router-link
                 :to="{ name: 'PublicNoteListView' }"
                 class="network-side-all"
@@ -387,7 +404,7 @@ onMounted(() => {
                   </router-link>
                 </div>
                 <div
-                  v-else-if="publicNotesLoading"
+                  v-else-if="publicNotesPending"
                   class="network-strip"
                   aria-hidden="true"
                 >
@@ -402,6 +419,12 @@ onMounted(() => {
                   </div>
                 </div>
                 <div v-else-if="publicNotesLoadFailed" class="network-empty">
+                  <p>Couldn't load public notes. Check your connection.</p>
+                  <button class="hw-btn retry" @click="retryPublicNotes">
+                    Try again
+                  </button>
+                </div>
+                <div v-else-if="publicNotesEmpty" class="network-empty">
                   Nothing has drifted in yet.
                 </div>
                 <router-link
@@ -968,6 +991,16 @@ onMounted(() => {
   color: var(--hw-ink-faint);
   font-style: italic;
   padding: 0.5rem 0;
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+
+  .retry {
+    font-size: 0.9rem;
+    font-style: normal;
+    padding: 0.3rem 0.75rem;
+  }
 }
 
 .network-all {

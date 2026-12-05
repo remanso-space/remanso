@@ -1,0 +1,122 @@
+import { flushPromises, mount } from "@vue/test-utils"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+vi.mock("@/modules/atproto/getAuthor", () => ({
+  getAuthor: vi.fn(async () => ({ handle: "jean.example", pds: "https://x" })),
+  getAuthors: vi.fn(async () => new Map())
+}))
+vi.mock("@/components/HomeButton.vue", () => ({
+  default: { template: "<button />" }
+}))
+// The real list hangs its loading on v-infinite-scroll, which jsdom cannot
+// drive; this one hands the test the same onLoadMore the view passes down.
+vi.mock("@/components/PublicNoteList.vue", () => ({
+  default: {
+    props: ["notes", "canLoadMore", "onLoadMore"],
+    template:
+      '<ul class="public-note-list"><li v-for="n in notes" :key="n.rkey">{{ n.title }}</li></ul>'
+  }
+}))
+
+import PublicNoteList from "@/components/PublicNoteList.vue"
+
+import PublicNoteListByDidView from "./PublicNoteListByDidView.vue"
+
+const page = (rkeys: string[], cursor?: string) =>
+  ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      notes: rkeys.map((rkey) => ({ did: "did:plc:a", rkey, title: rkey })),
+      cursor
+    })
+  }) as Response
+
+const loadMore = (wrapper: ReturnType<typeof mount>) =>
+  (
+    wrapper.findComponent(PublicNoteList).props("onLoadMore") as () => Promise<
+      void
+    >
+  )()
+
+describe("PublicNoteListByDidView", () => {
+  const fetchMock = vi.fn()
+
+  beforeEach(() => {
+    fetchMock.mockReset()
+    vi.stubGlobal("fetch", fetchMock)
+  })
+
+  it("keeps the same list element while the next page loads", async () => {
+    fetchMock.mockResolvedValueOnce(page(["a", "b"], "c1"))
+    const wrapper = mount(PublicNoteListByDidView, {
+      props: { shortDid: "a" }
+    })
+    await loadMore(wrapper)
+    await flushPromises()
+    const list = wrapper.find("ul.public-note-list").element
+
+    let resolveNext: (r: Response) => void = () => {}
+    fetchMock.mockReturnValueOnce(
+      new Promise<Response>((r) => {
+        resolveNext = r
+      })
+    )
+    const pending = loadMore(wrapper)
+    await flushPromises()
+
+    expect(wrapper.find("ul.public-note-list").element).toBe(list)
+    expect(wrapper.find(".skeleton-list").exists()).toBe(false)
+
+    resolveNext(page(["c"]))
+    await pending
+    await flushPromises()
+
+    expect(wrapper.find("ul.public-note-list").element).toBe(list)
+    expect(wrapper.findAll("li")).toHaveLength(3)
+  })
+
+  it("shows a skeleton only while the first page is in flight", async () => {
+    fetchMock.mockReturnValueOnce(new Promise(() => {}))
+    const wrapper = mount(PublicNoteListByDidView, {
+      props: { shortDid: "a" }
+    })
+    loadMore(wrapper)
+    await flushPromises()
+
+    expect(wrapper.find(".skeleton-list").exists()).toBe(true)
+  })
+
+  it("offers to try again when the fetch fails", async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"))
+    const wrapper = mount(PublicNoteListByDidView, {
+      props: { shortDid: "a" }
+    })
+    await loadMore(wrapper)
+    await flushPromises()
+
+    expect(wrapper.text()).toContain(
+      "Couldn't load public notes. Check your connection."
+    )
+    const retry = wrapper.find("button.retry")
+    expect(retry.text()).toBe("Try again")
+
+    fetchMock.mockResolvedValueOnce(page(["a"]))
+    await retry.trigger("click")
+    await flushPromises()
+
+    expect(wrapper.text()).not.toContain("Couldn't load public notes.")
+    expect(wrapper.findAll("li")).toHaveLength(1)
+  })
+
+  it("says so when the author has published nothing", async () => {
+    fetchMock.mockResolvedValueOnce(page([]))
+    const wrapper = mount(PublicNoteListByDidView, {
+      props: { shortDid: "a" }
+    })
+    await loadMore(wrapper)
+    await flushPromises()
+
+    expect(wrapper.text()).toContain("No published notes yet.")
+  })
+})
