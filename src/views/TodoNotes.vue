@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, Ref, ref, watch } from "vue"
 
+import SkeletonLoader from "@/components/SkeletonLoader.vue"
 import TodoTxtItem from "@/components/TodoTxtItem.vue"
 import { useGitHubContent } from "@/hooks/useGitHubContent.hook"
 import { TodoEntry, useTodoSync } from "@/hooks/useTodoSync.hook"
@@ -364,7 +365,19 @@ const syncLabel = computed(() => {
         {{ syncLabel }}
       </p>
 
-      <div v-if="!hasTodoFile" class="card bg-base-200">
+      <template v-if="!hasTodoFile && !store.filesLoaded">
+        <div v-if="store.loadError" class="card bg-base-200">
+          <div class="card-body items-center text-center">
+            <p v-if="store.loadError === 'network'">
+              Couldn't reach GitHub. Check your connection.
+            </p>
+            <p v-else>Couldn't load this repository's files.</p>
+          </div>
+        </div>
+        <skeleton-loader v-else />
+      </template>
+
+      <div v-else-if="!hasTodoFile" class="card bg-base-200">
         <div class="card-body items-center text-center">
           <p>No <code>todo.txt</code> in this repo yet.</p>
           <div v-if="canPush" class="card-actions">

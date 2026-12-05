@@ -16,7 +16,12 @@ const { todoSync, storeState, createFile } = vi.hoisted(() => ({
     deleteTask: vi.fn(),
     sync: vi.fn()
   },
-  storeState: { files: [] as unknown[], canPush: true },
+  storeState: {
+    files: [] as unknown[],
+    canPush: true,
+    filesLoaded: true,
+    loadError: null as "auth" | "network" | null
+  },
   createFile: vi.fn()
 }))
 
@@ -69,6 +74,8 @@ beforeEach(() => {
   todoSync.deleteTask.mockReset()
   storeState.files = []
   storeState.canPush = true
+  storeState.filesLoaded = true
+  storeState.loadError = null
 })
 
 describe("TodoNotes", () => {
@@ -130,5 +137,41 @@ describe("TodoNotes", () => {
     await flushPromises()
 
     expect(wrapper.find(".todo-sync-state").text()).toContain("2")
+  })
+
+  it("does not offer to create todo.txt before the file tree is known", async () => {
+    todoSync.exists = ref(false) as never
+    storeState.filesLoaded = false
+
+    const wrapper = factory()
+    await flushPromises()
+
+    expect(wrapper.text()).not.toContain("Create todo.txt")
+    expect(wrapper.find(".skeleton").exists()).toBe(true)
+  })
+
+  it("offers to create todo.txt once the tree is loaded without one", async () => {
+    todoSync.exists = ref(false) as never
+    storeState.filesLoaded = true
+
+    const wrapper = factory()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain("Create todo.txt")
+  })
+
+  it("says GitHub is unreachable instead of offering to create the file", async () => {
+    todoSync.exists = ref(false) as never
+    storeState.filesLoaded = false
+    storeState.loadError = "network"
+
+    const wrapper = factory()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain(
+      "Couldn't reach GitHub. Check your connection."
+    )
+    expect(wrapper.text()).not.toContain("Create todo.txt")
+    expect(wrapper.find(".skeleton").exists()).toBe(false)
   })
 })
