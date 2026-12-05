@@ -26,6 +26,8 @@ const index = computed(() => props.index)
 const {
   author,
   noteNotFound,
+  loadFailed,
+  retry,
   title,
   content,
   recording,
@@ -88,6 +90,10 @@ useMarkdownPostRender(content, () => `.note-${classNameId.value}`, {
       <p v-if="noteNotFound" class="note-gone">
         This note is no longer published.
       </p>
+      <div v-else-if="loadFailed" class="note-gone">
+        <p>Couldn't load this note. Check your connection.</p>
+        <button class="btn btn-sm retry" @click="retry">Try again</button>
+      </div>
       <div class="note-content" v-else-if="content" v-html="content"></div>
       <skeleton-loader v-else />
     </section>

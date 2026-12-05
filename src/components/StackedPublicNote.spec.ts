@@ -38,7 +38,9 @@ const DID = `did:plc:${SHORT_DID}`
 const RKEY = "3xyz"
 
 const mountNote = async (response: Partial<Response>) => {
-  vi.mocked(fetch).mockResolvedValue(response as Response)
+  if (!vi.mocked(fetch).getMockImplementation()) {
+    vi.mocked(fetch).mockResolvedValue(response as Response)
+  }
 
   const router = createRouter({
     history: createMemoryHistory(),
@@ -105,6 +107,53 @@ describe("StackedPublicNote", () => {
       "Some stacked prose."
     )
     expect(wrapper.text()).not.toContain("no longer published")
+    expect(wrapper.find(".skeleton").exists()).toBe(false)
+  })
+
+  it("says the note could not load when the fetch is rejected, then retries", async () => {
+    vi.mocked(fetch).mockRejectedValue(new TypeError("Failed to fetch"))
+    const wrapper = await mountNote({})
+
+    expect(wrapper.text()).toContain("Couldn't load this note.")
+    expect(wrapper.text()).not.toContain("no longer published")
+    expect(wrapper.find(".skeleton").exists()).toBe(false)
+
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        uri: `at://${DID}/space.remanso.note/${RKEY}`,
+        cid: "bafyrei111",
+        value: {
+          $type: "space.remanso.note",
+          title: "Ma",
+          images: [],
+          content: "Back online.\n",
+          createdAt: "2026-05-12T10:00:00Z",
+          publishedAt: "2026-05-12T10:00:00Z"
+        }
+      })
+    } as Response)
+    await wrapper.find("button.retry").trigger("click")
+    await flushPromises()
+    await flushPromises()
+
+    expect(wrapper.find(".note-content").text()).toContain("Back online.")
+    expect(wrapper.text()).not.toContain("Couldn't load this note.")
+  })
+
+  it("treats a server error as a failure to load, not a removal", async () => {
+    const wrapper = await mountNote({ ok: false, status: 502 })
+
+    expect(wrapper.text()).toContain("Couldn't load this note.")
+    expect(wrapper.text()).not.toContain("no longer published")
+  })
+
+  it("says the note could not load when its author cannot be resolved", async () => {
+    vi.mocked(getAuthor).mockResolvedValue(null)
+    const wrapper = await mountNote({ ok: true, status: 200 })
+
+    expect(wrapper.text()).toContain("Couldn't load this note.")
     expect(wrapper.find(".skeleton").exists()).toBe(false)
   })
 })

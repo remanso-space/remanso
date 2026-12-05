@@ -29,6 +29,8 @@ const {
   author,
   noteRecord,
   noteNotFound,
+  loadFailed,
+  retry,
   title,
   content,
   recording,
@@ -127,7 +129,10 @@ useMarkdownPostRender(content, () => ".public-note-view .note-display", {
       </div>
       <div class="repo-title">
         <h1 class="heading-1" v-if="title">{{ title }}</h1>
-        <div class="skeleton h-8 w-64" v-else-if="!noteNotFound"></div>
+        <div
+          class="skeleton h-8 w-64"
+          v-else-if="!noteNotFound && !loadFailed"
+        ></div>
 
         <div class="note-meta" v-if="author && content">
           <template v-if="language">
@@ -145,7 +150,10 @@ useMarkdownPostRender(content, () => ".public-note-view .note-display", {
             <span>{{ publishedAt }}</span>
           </template>
         </div>
-        <div class="skeleton h-4 w-50" v-else-if="!noteNotFound"></div>
+        <div
+          class="skeleton h-4 w-50"
+          v-else-if="!noteNotFound && !loadFailed"
+        ></div>
       </div>
 
       <recording-player
@@ -163,6 +171,10 @@ useMarkdownPostRender(content, () => ".public-note-view .note-display", {
         >
           More from this author
         </router-link>
+      </div>
+      <div v-else-if="loadFailed" class="note-gone">
+        <p>Couldn't load this note. Check your connection.</p>
+        <button class="btn retry" @click="retry">Try again</button>
       </div>
       <article
         class="note-display"

@@ -27,22 +27,57 @@ export const usePublicNoteRecord = (
   rkey: ComputedRef<string>,
   options: UsePublicNoteRecordOptions = {}
 ) => {
-  const author = computedAsync(async () => getAuthor(did.value))
-  const url = computedAsync(
-    async () => getUrl({ did: did.value, rkey: rkey.value }),
-    null
-  )
+  // Bumped by retry so the author, the url and the record are asked again.
+  const attempt = ref(0)
+  const author = computedAsync(async () => {
+    void attempt.value
+    return getAuthor(did.value)
+  })
+  /** undefined while resolving; null when the author's PDS could not be found. */
+  const url = computedAsync<string | null | undefined>(async () => {
+    void attempt.value
+    return getUrl({ did: did.value, rkey: rkey.value })
+  }, undefined)
 
   const noteNotFound = ref(false)
-  const noteRecord = computedAsync(async () => {
-    if (!url.value) return null
-    const response = await fetch(url.value)
-    if (!response.ok) {
-      noteNotFound.value = true
-      return null
+  /** The record could not be reached (offline, PDS down): unlike noteNotFound,
+   * this says nothing about whether the note still exists. */
+  const loadFailed = ref(false)
+  const noteRecord = computedAsync(
+    async () => {
+      // The url comes back identical on retry, so read the attempt directly.
+      void attempt.value
+      const recordUrl = url.value
+      noteNotFound.value = false
+      loadFailed.value = false
+      if (recordUrl === undefined) return null
+      if (recordUrl === null) {
+        loadFailed.value = true
+        return null
+      }
+      const response = await fetch(recordUrl)
+      // The PDS answers a missing record with 400 RecordNotFound.
+      if (response.status === 404 || response.status === 400) {
+        noteNotFound.value = true
+        return null
+      }
+      if (!response.ok) {
+        throw new Error(`Note request failed (${response.status})`)
+      }
+      return response.json() as Promise<PublicNoteRecord>
+    },
+    undefined,
+    {
+      onError: () => {
+        loadFailed.value = true
+      }
     }
-    return response.json() as Promise<PublicNoteRecord>
-  })
+  )
+
+  const retry = () => {
+    loadFailed.value = false
+    attempt.value++
+  }
 
   const { toHTML } = markdownBuilder()
   const title = computed(() => noteRecord.value?.value.title)
@@ -80,6 +115,8 @@ export const usePublicNoteRecord = (
     url,
     noteRecord,
     noteNotFound,
+    loadFailed,
+    retry,
     title,
     content,
     recording,

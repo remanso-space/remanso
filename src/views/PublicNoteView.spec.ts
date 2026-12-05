@@ -268,4 +268,24 @@ describe("PublicNoteView missing or misnamed notes", () => {
     expect(link.attributes("href")).toBe(`/notes/${DID}`)
     expect(errorMessage).not.toHaveBeenCalled()
   })
+
+  it("forgets a 404 once it moves to another note", async () => {
+    const { wrapper } = await mountAt(`/notes/${DID}/${RKEY}`, {
+      ok: false,
+      status: 404
+    })
+    expect(wrapper.text()).toContain("This note is no longer published.")
+
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      json: async () => noteResponse("Another note.\n")
+    } as unknown as Response)
+    await wrapper.setProps({ rkey: "3other" })
+    await flushPromises()
+    await flushPromises()
+    await flushPromises()
+
+    expect(wrapper.text()).not.toContain("no longer published")
+    expect(wrapper.find(".note-display").text()).toContain("Another note.")
+  })
 })
