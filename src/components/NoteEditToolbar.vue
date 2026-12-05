@@ -233,6 +233,19 @@ const pick = (event: Event, emitFile: (file: File) => void) => {
   z-index: 1;
   padding: 0.25rem 0;
   background-color: var(--color-base-100);
+  // The toolbar settles down out of the title bar the Edit button sat in, so
+  // Done reads as where that button went. The pane around it carries the fade.
+  transition: transform var(--dur-base) var(--ease-out);
+
+  @starting-style {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edit-toolbar {
+    transition: none;
+  }
 }
 
 .hidden-input {
