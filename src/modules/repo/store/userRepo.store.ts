@@ -21,6 +21,10 @@ interface State {
   user: string
   repo: string
   files: RepoFile[]
+  /** Whether `files` reflects the repo's tree (cached or fetched), as opposed to
+   * still being in flight: an empty folder and a tree not loaded yet both look
+   * like `[]`. */
+  filesLoaded: boolean
   readme?: string | null
   userSettings?: UserSettings | null
   needToLogin: boolean
@@ -55,6 +59,7 @@ export const useUserRepoStore = defineStore("USER_REPO_STATE", {
     user: "",
     repo: "",
     files: [],
+    filesLoaded: false,
     readme: undefined,
     userSettings: undefined,
     needToLogin: false,
@@ -93,6 +98,7 @@ export const useUserRepoStore = defineStore("USER_REPO_STATE", {
       this.repo = repo
       this.loadError = null
       this.canPush = false
+      this.filesLoaded = false
 
       let lsLayout: Partial<UserSettings> = {}
       try {
@@ -129,7 +135,11 @@ export const useUserRepoStore = defineStore("USER_REPO_STATE", {
       if (requestId !== this._requestId) return
 
       if (cachedSavedRepo) {
-        this.files = cachedSavedRepo.files
+        // A doc written only by the permission patch carries no file list.
+        if (Array.isArray(cachedSavedRepo.files)) {
+          this.files = cachedSavedRepo.files
+          this.filesLoaded = true
+        }
         this.canPush = cachedSavedRepo.canPush ?? false
       }
 
@@ -169,6 +179,7 @@ export const useUserRepoStore = defineStore("USER_REPO_STATE", {
           if (requestId !== this._requestId) return
           persistSavedRepo(user, repo, files)
           this.files = files
+          this.filesLoaded = true
           return getUserSettingsContent(user, repo, files)
         })
         .then((userSettings) => {
@@ -280,6 +291,7 @@ export const useUserRepoStore = defineStore("USER_REPO_STATE", {
     },
     resetFiles() {
       this.files = []
+      this.filesLoaded = false
       this.readme = null
       this.canPush = false
     },

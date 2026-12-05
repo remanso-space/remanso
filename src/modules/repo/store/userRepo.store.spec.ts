@@ -360,4 +360,82 @@ describe("userRepo store — setUserRepo", () => {
     expect(store.repo).toBe("fresh-repo")
     expect(store.files.map((f) => f.sha)).toEqual(["fresh"])
   })
+
+  describe("filesLoaded", () => {
+    it("drops to false when setUserRepo starts", async () => {
+      vi.mocked(getFiles).mockImplementation(() => new Promise(() => {}))
+      const store = useUserRepoStore()
+      store.filesLoaded = true
+
+      const pending = store.setUserRepo("alice", "notes")
+
+      expect(store.filesLoaded).toBe(false)
+      await pending
+    })
+
+    it("turns true as soon as the cached file tree is assigned", async () => {
+      vi.mocked(getFiles).mockImplementation(() => new Promise(() => {}))
+      vi.mocked(data.get).mockImplementation(async (id: string) =>
+        id === "SavedRepo-alice-notes"
+          ? ({ files: [{ sha: "c", path: "c.md", type: "blob" }] } as never)
+          : (null as never)
+      )
+
+      const store = useUserRepoStore()
+      await store.setUserRepo("alice", "notes")
+
+      expect(store.files.map((f) => f.sha)).toEqual(["c"])
+      expect(store.filesLoaded).toBe(true)
+    })
+
+    it("turns true once getFiles resolves, even with an empty tree", async () => {
+      const store = useUserRepoStore()
+      await store.setUserRepo("alice", "notes")
+      await flushAsync()
+
+      expect(store.files).toEqual([])
+      expect(store.filesLoaded).toBe(true)
+    })
+
+    it("stays false with loadError set when getFiles rejects and nothing is cached", async () => {
+      vi.mocked(getFiles).mockRejectedValue(new TypeError("Failed to fetch"))
+      vi.spyOn(console, "warn").mockImplementation(() => {})
+
+      const store = useUserRepoStore()
+      await store.setUserRepo("alice", "notes")
+      await flushAsync()
+      await flushAsync()
+
+      expect(store.filesLoaded).toBe(false)
+      expect(store.loadError).toBe("network")
+    })
+
+    it("ignores a stale getFiles answer for a previous repo", async () => {
+      let resolveStale: (files: never[]) => void = () => {}
+      vi.mocked(getFiles).mockImplementationOnce(
+        () =>
+          new Promise<never[]>((r) => {
+            resolveStale = r
+          })
+      )
+      vi.mocked(getFiles).mockImplementationOnce(() => new Promise(() => {}))
+
+      const store = useUserRepoStore()
+      await store.setUserRepo("alice", "stale-repo")
+      await store.setUserRepo("alice", "fresh-repo")
+      resolveStale([])
+      await flushAsync()
+
+      expect(store.filesLoaded).toBe(false)
+    })
+
+    it("resetFiles drops it to false", () => {
+      const store = useUserRepoStore()
+      store.filesLoaded = true
+
+      store.resetFiles()
+
+      expect(store.filesLoaded).toBe(false)
+    })
+  })
 })
