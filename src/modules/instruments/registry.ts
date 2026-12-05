@@ -41,7 +41,13 @@ const loaders = {
       (m) => m.default
     ),
   "colorblind-resort": () =>
-    import("./components/ColorblindResortInstrument.vue").then((m) => m.default)
+    import("./components/ColorblindResortInstrument.vue").then(
+      (m) => m.default
+    ),
+  "road-trip": () =>
+    import("./components/RoadTripInstrument.vue").then((m) => m.default),
+  map: () =>
+    import("./components/RoadTripInstrument.vue").then((m) => m.default)
 } satisfies Record<string, () => Promise<Component>>
 
 export type InstrumentName = keyof typeof loaders

@@ -46,6 +46,7 @@
     "fontfaceobserver": "^2.3.0",
     "github-slugger": "^2.0.0",
     "isomorphic-fetch": "^3.0.0",
+    "maplibre-gl": "^6.21.0",
     "markdown-it": "^15.0.3",
     "markdown-it-anchor": "^10.1.0",
     "markdown-it-block-embed": "^0.0.3",
