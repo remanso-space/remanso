@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest"
 
+import { attachSvgDownloads } from "@/utils/svgDownload"
+
 import { markdownBuilder, runMermaid } from "./useMarkdown.hook"
 
 /**
@@ -47,6 +49,41 @@ describe("mermaid rendering in a real browser", () => {
     const themeSurface = getComputedStyle(probe).color
 
     expect(getComputedStyle(shape).fill).toBe(themeSurface)
+
+    host.remove()
+  })
+
+  it("keeps the download buttons clear of pele's zoom controls", async () => {
+    const { toHTML } = markdownBuilder()
+    const host = document.createElement("div")
+    host.className = "mermaid-host"
+    // A wide diagram in a narrow column is scaled down to fit, which is when
+    // pele shows its zoom controls.
+    host.style.width = "320px"
+    host.innerHTML = toHTML(
+      "```mermaid\nsequenceDiagram\n  Alice->>Bob: hello\n  Bob->>Carol: hello\n  Carol->>Dave: hello\n  Dave->>Erin: hello\n  Erin->>Frank: hello\n```\n"
+    )
+    document.body.append(host)
+
+    await runMermaid(".mermaid-host .mermaid")
+    attachSvgDownloads(host)
+
+    await expect
+      .poll(() => host.querySelector<HTMLElement>(".pele-zoom")?.hidden)
+      .toBe(false)
+    const zoom = host.querySelector<HTMLElement>(".pele-zoom")
+    const downloads = host.querySelector<HTMLElement>(".svg-download-buttons")
+    expect(downloads).not.toBeNull()
+
+    const a = zoom!.getBoundingClientRect()
+    const b = downloads!.getBoundingClientRect()
+    const overlap =
+      a.left < b.right &&
+      b.left < a.right &&
+      a.top < b.bottom &&
+      b.top < a.bottom
+
+    expect(overlap).toBe(false)
 
     host.remove()
   })

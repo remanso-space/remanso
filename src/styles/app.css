@@ -399,6 +399,12 @@ pre.tikz svg {
   z-index: 2;
 }
 
+/* pele pins its zoom controls to a mermaid block's top-right corner. */
+.mermaid .svg-download-buttons {
+  right: auto;
+  left: 0.25rem;
+}
+
 .svg-download-host:hover .svg-download-buttons,
 .svg-download-host:focus-within .svg-download-buttons {
   opacity: 1;
