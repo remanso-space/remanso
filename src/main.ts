@@ -20,12 +20,12 @@ import {
 } from "@/modules/atproto/service/atprotoSession"
 import { router } from "@/router/router"
 import { applyTheme, isDarkPreferred } from "@/theme.config"
-import { pauseOtherEpisodesOnPlay } from "@/utils/markdown/pauseOtherEpisodes"
+import { pauseOtherMediaOnPlay } from "@/utils/pauseOtherMedia"
 
 import App from "./App.vue"
 
 applyTheme(isDarkPreferred())
-pauseOtherEpisodesOnPlay(document)
+pauseOtherMediaOnPlay(document)
 
 const i18n = createI18n({
   locale: "en",
