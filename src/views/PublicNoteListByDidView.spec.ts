@@ -8,6 +8,9 @@ vi.mock("@/modules/atproto/getAuthor", () => ({
 vi.mock("@/components/HomeButton.vue", () => ({
   default: { template: "<button />" }
 }))
+vi.mock("@/components/FollowAuthorFeeds.vue", () => ({
+  default: { template: "<div />" }
+}))
 // The real list hangs its loading on v-infinite-scroll, which jsdom cannot
 // drive; this one hands the test the same onLoadMore the view passes down.
 vi.mock("@/components/PublicNoteList.vue", () => ({

@@ -2,6 +2,7 @@
 import { computedAsync } from "@vueuse/core"
 import { computed } from "vue"
 
+import FollowAuthorFeeds from "@/components/FollowAuthorFeeds.vue"
 import HomeButton from "@/components/HomeButton.vue"
 import PublicNoteList from "@/components/PublicNoteList.vue"
 import SkeletonLoader from "@/components/SkeletonLoader.vue"
@@ -24,6 +25,7 @@ const author = computedAsync(async () => getAuthor(did.value))
       <home-button />
       <h1 v-if="author">{{ author.handle }}</h1>
       <div v-else class="skeleton h-8 w-40"></div>
+      <follow-author-feeds :did="did" :handle="author?.handle" />
     </div>
     <!-- Always mounted: unmounting it for each page would lose the scroll
          position and re-arm the infinite scroll. -->
