@@ -111,6 +111,19 @@ root, committed through the GitHub contents API, so a session started on one
 device continues on another. Conflicts resolve per card on `updatedAt`, last
 answer wins. Without push rights the state stays local.
 
+### Pororoca
+
+Remanso connects to Pororoca (the podcast and article reader that keeps its
+Subscriptions under `space.remanso.feed.*`) only through standard feeds and links:
+
+- `api.remanso.space/{did}/notes.atom` and `/{did}/recordings.rss` (served by
+  remanso-jetstream) are offered on `/pub/:shortDid` by `FollowAuthorFeeds`,
+  which links to Pororoca's `pororoca.remanso.space/find?url=…`. That link opens
+  Find on the Android App when installed (App Link), and on the web App otherwise.
+- `![Title](https://…/episode.mp3#t=12:34 "Show")` cites a moment of an Episode
+  (`markdown-it-episode`); `#t=12:34,15:00` cites a clip. The `#t=` fragment is
+  what makes it a citation: without one, audio stays a plain html5Media player.
+
 ### Patterns
 
 - All components use Composition API (`<script setup lang="ts">`)
