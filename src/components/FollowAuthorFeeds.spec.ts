@@ -45,7 +45,9 @@ describe("FollowAuthorFeeds", () => {
     const wrapper = mount(FollowAuthorFeeds, { props: { did } })
     await flushPromises()
 
-    await wrapper.find('[data-feed="recordings"] button').trigger("click")
+    await wrapper
+      .find('[data-feed="recordings"] .action-copy')
+      .trigger("click")
     expect(copyLink).toHaveBeenCalledWith(
       `https://api.remanso.space/${did}/recordings.rss`,
       "Recordings feed"

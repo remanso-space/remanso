@@ -17,19 +17,33 @@ const withRecordings = computedAsync(
   false
 )
 
+// Tabler: article, microphone-2
+const ICONS = {
+  notes: [
+    "M3 6a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -12",
+    "M7 8h10",
+    "M7 12h10",
+    "M7 16h10"
+  ],
+  recordings: [
+    "M15 12.9a5 5 0 1 0 -3.902 -3.9",
+    "M15 12.9l-3.902 -3.899l-7.513 8.584a2 2 0 1 0 2.83 2.83l8.585 -7.515z"
+  ]
+}
+
 const feeds = computed(() => [
   {
-    key: "notes",
+    key: "notes" as const,
     title: "Notes",
-    hint: "Articles, in any feed reader",
+    hint: "New notes arrive as articles in Pororoca or any feed reader.",
     url: notesFeedUrl(props.did)
   },
   ...(withRecordings.value
     ? [
         {
-          key: "recordings",
+          key: "recordings" as const,
           title: "Recordings",
-          hint: "A podcast, in any podcast app",
+          hint: "New recordings arrive as episodes in Pororoca or any podcast app.",
           url: recordingsFeedUrl(props.did)
         }
       ]
@@ -69,37 +83,76 @@ const label = computed(() =>
         <path d="M4 11a9 9 0 0 1 9 9" />
       </svg>
     </div>
-    <div
-      tabindex="0"
-      class="dropdown-content feeds-panel bg-base-100 rounded-box shadow-lg"
-    >
+    <div tabindex="0" class="dropdown-content feeds-panel">
       <p class="panel-title">{{ label }}</p>
-      <section
-        v-for="feed in feeds"
-        :key="feed.key"
-        class="feed"
-        :data-feed="feed.key"
-      >
-        <h2 class="feed-title">{{ feed.title }}</h2>
-        <p class="feed-hint">{{ feed.hint }}</p>
-        <div class="feed-actions">
-          <a
-            class="btn btn-sm btn-ghost action"
-            :href="pororocaFindUrl(feed.url)"
-            target="_blank"
-            rel="noopener"
+      <ul class="feed-list">
+        <li
+          v-for="feed in feeds"
+          :key="feed.key"
+          class="feed"
+          :data-feed="feed.key"
+        >
+          <svg
+            class="feed-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
           >
-            Open in Pororoca
-          </a>
-          <button
-            type="button"
-            class="btn btn-sm btn-ghost action"
-            @click="copyLink(feed.url, `${feed.title} feed`)"
-          >
-            Copy feed link
-          </button>
-        </div>
-      </section>
+            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+            <path v-for="d in ICONS[feed.key]" :key="d" :d="d" />
+          </svg>
+          <div class="feed-body">
+            <p class="feed-title">{{ feed.title }}</p>
+            <p class="feed-hint">{{ feed.hint }}</p>
+            <div class="feed-actions">
+              <a
+                class="btn btn-sm action action-open"
+                :href="pororocaFindUrl(feed.url)"
+                target="_blank"
+                rel="noopener"
+              >
+                Open in Pororoca
+              </a>
+              <button
+                type="button"
+                class="btn btn-sm btn-ghost action action-copy"
+                :aria-label="`Copy the ${feed.title} feed link`"
+                @click="copyLink(feed.url, `${feed.title} feed`)"
+              >
+                <!-- Tabler: copy -->
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                  <path
+                    d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"
+                  />
+                  <path
+                    d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"
+                  />
+                </svg>
+                Copy link
+              </button>
+            </div>
+          </div>
+        </li>
+      </ul>
     </div>
   </div>
 </template>
@@ -110,34 +163,63 @@ const label = computed(() =>
 }
 
 .feeds-panel {
-  z-index: 10;
-  width: min(20rem, calc(100vw - 2rem));
+  /* Lifted off the page on every theme: a dark theme's base-200/300 are darker
+     than its base-100, so the surface mixes toward the text colour instead. */
+  --panel-bg: color-mix(
+    in oklab,
+    var(--color-base-100) 93%,
+    var(--color-base-content)
+  );
+  --panel-line: color-mix(in oklab, var(--color-base-content) 14%, transparent);
+
+  z-index: 20;
+  width: 22rem;
   margin-top: 0.5rem;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  padding: 1rem 1rem 0.5rem;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius-box);
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 45%);
+  font-size: 1rem;
+  line-height: 1.4;
 }
 
 .panel-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+
+.feed-list {
   margin: 0;
-  font-weight: 600;
+  padding: 0;
+  list-style: none;
 }
 
 .feed {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
 
   & + .feed {
-    padding-top: 1rem;
-    border-top: 1px solid var(--color-base-300);
+    border-top: 1px solid var(--panel-line);
   }
+}
+
+.feed-icon {
+  margin-top: 0.1rem;
+  color: var(--link-accent);
+}
+
+.feed-body {
+  min-width: 0;
 }
 
 .feed-title {
   margin: 0;
-  font-size: 1rem;
+  font-weight: 600;
 }
 
 .feed-hint {
@@ -150,11 +232,37 @@ const label = computed(() =>
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 0.25rem;
+  margin-top: 0.625rem;
 }
 
 .action {
   min-height: 2.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.action-open {
   color: var(--link-accent);
+  background: transparent;
+  border: 1px solid currentColor;
+}
+
+.action-copy {
+  gap: 0.375rem;
+  padding-inline: 0.5rem;
+}
+
+/* On a phone the panel takes the header's full width: anchored to the icon it
+   left a strip of the list showing at its side. The header is the positioned
+   ancestor there (see PublicNoteListByDidView). */
+@media (max-width: 640px) {
+  .follow-author-feeds {
+    position: static;
+  }
+
+  .feeds-panel {
+    width: auto;
+    inset-inline: 0;
+  }
 }
 </style>

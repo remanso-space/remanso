@@ -63,6 +63,8 @@ const author = computedAsync(async () => getAuthor(did.value))
   padding-right: 1rem;
 
   .header {
+    /* Anchors the follow panel, which spans the header on a phone. */
+    position: relative;
     margin-top: 1rem;
     display: flex;
     justify-content: space-between;
