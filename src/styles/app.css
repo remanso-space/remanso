@@ -589,3 +589,55 @@ iframe {
     transition: none;
   }
 }
+
+/* A cited moment of a podcast Episode (markdown-it-episode). Spans laid out as
+   blocks, because the citation is an image inside a paragraph. */
+.episode-citation {
+  display: block;
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--link-accent);
+  background: var(--color-base-200);
+  border-radius: 0 var(--radius-box) var(--radius-box) 0;
+}
+
+.episode-caption {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.9em;
+  line-height: 1.35;
+}
+
+.episode-caption svg {
+  flex-shrink: 0;
+  margin-top: 0.1em;
+  color: var(--link-accent);
+}
+
+.episode-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.episode-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.episode-show {
+  font-style: italic;
+}
+
+.episode-moment {
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.episode-citation audio {
+  display: block;
+  width: 100%;
+}

@@ -29,6 +29,7 @@ import {
 import { fenceRenderer } from "@/utils/markdown/fenceRenderer"
 import { html5Media } from "@/utils/markdown/markdown-html5-media"
 import { markdownItComments } from "@/utils/markdown/markdown-it-comments"
+import { markdownItEpisode } from "@/utils/markdown/markdown-it-episode"
 import { markdownItHtml } from "@/utils/markdown/markdown-it-html"
 import { markdownItInstruments } from "@/utils/markdown/markdown-it-instruments"
 import { markdownItRecording } from "@/utils/markdown/markdown-it-recording"
@@ -85,6 +86,7 @@ const md = new MarkdownIt({
   // After html5Media: it installs the image tokenizer, and markdownItRecording
   // captures whatever image renderer is in place when it runs.
   .use(markdownItRecording)
+  .use(markdownItEpisode)
   .use(blockEmbedPlugin, {
     youtube: {
       width: "100%",
