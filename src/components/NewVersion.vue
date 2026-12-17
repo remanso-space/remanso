@@ -49,6 +49,7 @@ const reload = () => {
 <style scoped>
 .pwa-toast {
   position: fixed;
+  z-index: 50;
   right: 0;
   bottom: 0;
   margin: 1rem;
