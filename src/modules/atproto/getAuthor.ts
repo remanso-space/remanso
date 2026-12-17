@@ -1,7 +1,9 @@
 import { createFetch, createSchema } from "@better-fetch/fetch"
 import { type } from "arktype"
 
-export type Author = { handle: string; pds: string }
+// `did` comes back from Slingshot on every lookup; optional only because
+// callers and tests build Authors by hand from a DID they already hold.
+export type Author = { handle: string; pds: string; did?: string }
 
 const correspondanceCache = new Map<string, Author>()
 

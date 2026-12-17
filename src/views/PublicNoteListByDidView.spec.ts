@@ -22,6 +22,7 @@ vi.mock("@/components/PublicNoteList.vue", () => ({
 }))
 
 import PublicNoteList from "@/components/PublicNoteList.vue"
+import { getAuthor } from "@/modules/atproto/getAuthor"
 
 import PublicNoteListByDidView from "./PublicNoteListByDidView.vue"
 
@@ -46,6 +47,10 @@ describe("PublicNoteListByDidView", () => {
   const fetchMock = vi.fn()
 
   beforeEach(() => {
+    vi.mocked(getAuthor).mockImplementation(async () => ({
+      handle: "jean.example",
+      pds: "https://x"
+    }))
     fetchMock.mockReset()
     vi.stubGlobal("fetch", fetchMock)
   })
@@ -110,6 +115,40 @@ describe("PublicNoteListByDidView", () => {
 
     expect(wrapper.text()).not.toContain("Couldn't load public notes.")
     expect(wrapper.findAll("li")).toHaveLength(1)
+  })
+
+  it("lists the notes of the author a handle names", async () => {
+    vi.mocked(getAuthor).mockImplementation(async (identifier) =>
+      identifier === "jean.example" || identifier === "did:plc:jean"
+        ? { did: "did:plc:jean", handle: "jean.example", pds: "https://x" }
+        : null
+    )
+    fetchMock.mockResolvedValueOnce(page(["a"]))
+    const wrapper = mount(PublicNoteListByDidView, {
+      props: { shortDid: "jean.example" }
+    })
+    await flushPromises()
+    await loadMore(wrapper)
+    await flushPromises()
+
+    expect(String(fetchMock.mock.calls[0][0])).toBe(
+      "https://api.remanso.space/did:plc:jean/notes"
+    )
+    expect(wrapper.findAll("li")).toHaveLength(1)
+  })
+
+  it("says so when a handle names nobody, and lists no one else's notes", async () => {
+    vi.mocked(getAuthor).mockResolvedValue(null)
+    const wrapper = mount(PublicNoteListByDidView, {
+      props: { shortDid: "nobody.example" }
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain(
+      "No Remanso author goes by nobody.example."
+    )
+    expect(wrapper.findComponent(PublicNoteList).exists()).toBe(false)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it("says so when the author has published nothing", async () => {

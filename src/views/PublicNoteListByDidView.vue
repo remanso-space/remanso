@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computedAsync } from "@vueuse/core"
-import { computed } from "vue"
+import { computed, ref, watch } from "vue"
 
 import FollowAuthorFeeds from "@/components/FollowAuthorFeeds.vue"
 import HomeButton from "@/components/HomeButton.vue"
@@ -8,15 +8,37 @@ import PublicNoteList from "@/components/PublicNoteList.vue"
 import SkeletonLoader from "@/components/SkeletonLoader.vue"
 import { usePublicNoteList } from "@/hooks/usePublicNoteList.hook"
 import { getAuthor } from "@/modules/atproto/getAuthor"
+import { isHandle, resolvePubDid } from "@/modules/atproto/resolvePubDid"
 import { fromShortDid } from "@/modules/atproto/shortDid"
 
 const props = defineProps<{ shortDid: string }>()
-const did = computed(() => fromShortDid(props.shortDid))
+
+// `/pub/apoena.dev` names the author by handle, which takes a lookup; a short
+// DID is known at once. Undefined while the lookup runs, null if it finds nobody.
+const handleDid = ref<string | null>()
+watch(
+  () => props.shortDid,
+  async (param) => {
+    handleDid.value = undefined
+    if (isHandle(param)) handleDid.value = await resolvePubDid(param)
+  },
+  { immediate: true }
+)
+const did = computed(() =>
+  isHandle(props.shortDid)
+    ? (handleDid.value ?? undefined)
+    : fromShortDid(props.shortDid)
+)
+const unknownHandle = computed(
+  () => isHandle(props.shortDid) && handleDid.value === null
+)
 
 const { notes, isLoading, canLoadMore, onLoadMore, error, hasLoaded, retry } =
   usePublicNoteList({ did })
 
-const author = computedAsync(async () => getAuthor(did.value))
+const author = computedAsync(async () =>
+  did.value ? getAuthor(did.value) : null
+)
 </script>
 
 <template>
@@ -24,12 +46,16 @@ const author = computedAsync(async () => getAuthor(did.value))
     <div class="header">
       <home-button />
       <h1 v-if="author">{{ author.handle }}</h1>
+      <h1 v-else-if="unknownHandle">{{ shortDid }}</h1>
       <div v-else class="skeleton h-8 w-40"></div>
-      <follow-author-feeds :did="did" :handle="author?.handle" />
+      <follow-author-feeds v-if="did" :did="did" :handle="author?.handle" />
     </div>
-    <!-- Always mounted: unmounting it for each page would lose the scroll
-         position and re-arm the infinite scroll. -->
+    <!-- Mounted once the author is known (a handle takes a lookup), then
+         kept: unmounting it for each page would lose the scroll position and
+         re-arm the infinite scroll. Without an author it would list everyone's
+         notes. -->
     <PublicNoteList
+      v-if="did"
       :notes="notes"
       :can-load-more="canLoadMore"
       :on-load-more="onLoadMore"
@@ -44,7 +70,10 @@ const author = computedAsync(async () => getAuthor(did.value))
       v-if="isLoading && notes.length === 0"
       class="skeleton-list"
     />
-    <div v-if="error" class="list-state">
+    <p v-if="unknownHandle" class="list-state">
+      No Remanso author goes by {{ shortDid }}.
+    </p>
+    <div v-else-if="error" class="list-state">
       <p>Couldn't load public notes. Check your connection.</p>
       <button class="btn retry" @click="retry">Try again</button>
     </div>
