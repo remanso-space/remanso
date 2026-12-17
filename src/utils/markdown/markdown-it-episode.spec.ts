@@ -64,6 +64,12 @@ describe("markdownItEpisode", () => {
     expect(html).not.toContain("<img")
   })
 
+  it("loads the player's metadata so it shows the cited time and the length before play", () => {
+    const html = render("![Ep](https://cdn.example.com/ep42.mp3#t=12:34)")
+
+    expect(html).toContain('preload="metadata"')
+  })
+
   it("plays a clip between two times", () => {
     const html = render("![Clip](https://cdn.example.com/ep#t=1:02:03,1:03:00)")
 

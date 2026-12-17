@@ -67,7 +67,9 @@ const HEADPHONES_ICON =
  * moment: the title, the show, the time, and a player that starts there (and
  * stops at the end of a `#t=12:34,15:00` clip). The browser seeks on its own;
  * the times are rewritten to plain seconds, the `#t=` form with the widest
- * browser support.
+ * browser support. `preload="metadata"` lets it do that before play: with
+ * `none` the controls read 0:00 / 0:00 until the user presses play and waits
+ * out the fetch and the seek.
  *
  * Like markdownItRecording, it overrides the image renderer: html5Media keys off
  * a trailing extension, which `#t=…` hides, so a citation arrives as an image.
@@ -104,7 +106,7 @@ export const markdownItEpisode = (md: MarkdownIt): void => {
       `</span>`,
       `<span class="episode-moment">${escape(when)}</span>`,
       `</span>`,
-      `<audio controls preload="none" src="${audioUrl}${fragment}">`,
+      `<audio controls preload="metadata" src="${audioUrl}${fragment}">`,
       `<a href="${audioUrl}">${escape(title)}</a>`,
       `</audio>`,
       `</span>`
