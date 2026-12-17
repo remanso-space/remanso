@@ -65,8 +65,9 @@ const HEADPHONES_ICON =
 /**
  * Render `![Episode title](https://…/episode.mp3#t=12:34 "Show")` as a quoted
  * moment: the title, the show, the time, and a player that starts there (and
- * stops at the end of a `#t=12:34,15:00` clip). The browser seeks on its own:
- * the times are rewritten to seconds, the one `#t=` form every engine reads.
+ * stops at the end of a `#t=12:34,15:00` clip). The browser seeks on its own;
+ * the times are rewritten to plain seconds, the `#t=` form with the widest
+ * browser support.
  *
  * Like markdownItRecording, it overrides the image renderer: html5Media keys off
  * a trailing extension, which `#t=…` hides, so a citation arrives as an image.
