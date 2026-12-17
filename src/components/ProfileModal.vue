@@ -1,12 +1,27 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, ref } from "vue"
+import { useAtprotoLogin } from "vue-atproto-login"
 
 import SignInAtproto from "@/components/SignInAtproto.vue"
 import SignInGithub from "@/components/SignInGithub.vue"
 import { useGitHubLogin } from "@/hooks/useGitHubLogin.hook"
+import { toShortDid } from "@/modules/atproto/shortDid"
+
+import FeedTitlesDialog from "./FeedTitlesDialog.vue"
 
 const { accessToken } = useGitHubLogin()
 const isGitHubLoggedIn = computed(() => !!accessToken.value)
+
+const { did, handle, displayName } = useAtprotoLogin()
+const pubLink = computed(() =>
+  did.value
+    ? {
+        name: "PublicNoteListByDidView",
+        params: { shortDid: handle.value || toShortDid(did.value) }
+      }
+    : null
+)
+const editingTitles = ref(false)
 </script>
 
 <template>
@@ -21,6 +36,57 @@ const isGitHubLoggedIn = computed(() => !!accessToken.value)
       <div class="profile-modal-section">
         <div class="profile-modal-label">Bluesky / ATProto</div>
         <sign-in-atproto :with-sign-out="true" />
+        <div v-if="pubLink" class="profile-modal-pub">
+          <router-link :to="pubLink" class="profile-modal-link">
+            <!-- Tabler: notebook -->
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+              <path
+                d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18"
+              />
+              <path d="M13 8l2 0" />
+              <path d="M13 12l2 0" />
+            </svg>
+            Your public notes
+          </router-link>
+          <button
+            type="button"
+            class="profile-modal-link profile-modal-edit-titles"
+            @click="editingTitles = true"
+          >
+            <!-- Tabler: pencil -->
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+              <path
+                d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"
+              />
+              <path d="M13.5 6.5l4 4" />
+            </svg>
+            Edit feed titles
+          </button>
+        </div>
       </div>
       <hr class="profile-modal-rule" />
       <div class="profile-modal-section">
@@ -38,6 +104,13 @@ const isGitHubLoggedIn = computed(() => !!accessToken.value)
       <button></button>
     </form>
   </dialog>
+  <FeedTitlesDialog
+    v-if="did"
+    v-model:open="editingTitles"
+    :did="did"
+    :name="displayName || handle || 'You'"
+    :handle="handle ?? undefined"
+  />
 </template>
 
 <style scoped lang="scss">
@@ -121,6 +194,13 @@ const isGitHubLoggedIn = computed(() => !!accessToken.value)
   border: 0;
   border-top: 1px solid var(--pm-rule);
   margin: 1.25rem 0;
+}
+
+.profile-modal-pub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
 }
 
 .profile-modal-link {
