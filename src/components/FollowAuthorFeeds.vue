@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { computedAsync } from "@vueuse/core"
-import { computed } from "vue"
+import { computed, ref } from "vue"
+import { useAtprotoLogin } from "vue-atproto-login"
 
 import {
   hasRecordings,
@@ -9,6 +10,8 @@ import {
   recordingsFeedUrl
 } from "@/modules/atproto/authorFeeds"
 import { copyLink } from "@/utils/copyLink"
+
+import FeedTitlesDialog from "./FeedTitlesDialog.vue"
 
 const props = defineProps<{ did: string; handle?: string }>()
 
@@ -49,6 +52,10 @@ const feeds = computed(() => [
       ]
     : [])
 ])
+
+const { did: viewerDid, displayName } = useAtprotoLogin()
+const isAuthor = computed(() => viewerDid.value === props.did)
+const editingTitles = ref(false)
 
 const label = computed(() =>
   props.handle ? `Follow @${props.handle} in a reader` : "Follow in a reader"
@@ -153,7 +160,39 @@ const label = computed(() =>
           </div>
         </li>
       </ul>
+      <button
+        v-if="isAuthor"
+        type="button"
+        class="btn btn-sm btn-ghost edit-titles"
+        @click="editingTitles = true"
+      >
+        <!-- Tabler: pencil -->
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+          <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+          <path d="M13.5 6.5l4 4" />
+        </svg>
+        Edit feed titles
+      </button>
     </div>
+    <FeedTitlesDialog
+      v-if="isAuthor"
+      v-model:open="editingTitles"
+      :did="did"
+      :name="displayName || handle || 'You'"
+      :handle="handle"
+    />
   </div>
 </template>
 
@@ -245,6 +284,17 @@ const label = computed(() =>
   color: var(--link-accent);
   background: transparent;
   border: 1px solid currentColor;
+}
+
+.edit-titles {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-bottom: 0.5rem;
+  border-top: 1px solid var(--panel-line);
+  border-radius: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  gap: 0.375rem;
 }
 
 .action-copy {
