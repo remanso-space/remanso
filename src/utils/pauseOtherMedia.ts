@@ -1,8 +1,3 @@
-/**
- * Starting any audio or video pauses whatever else was playing, so two players
- * never talk over each other. `play` does not bubble, hence the capture
- * listener on the document: most players come from v-html and have no Vue hook.
- */
 export const pauseOtherMediaOnPlay = (root: Document): (() => void) => {
   const onPlay = (event: Event) => {
     const started = event.target
@@ -15,6 +10,7 @@ export const pauseOtherMediaOnPlay = (root: Document): (() => void) => {
     }
   }
 
+  // `play` does not bubble: only a capture listener sees it from the document.
   root.addEventListener("play", onPlay, true)
   return () => root.removeEventListener("play", onPlay, true)
 }
