@@ -8,11 +8,17 @@ const viewer = {
   displayName: ref<string | null>(null)
 }
 vi.mock("vue-atproto-login", () => ({ useAtprotoLogin: () => viewer }))
+const github = {
+  accessToken: ref<string | null>(null),
+  username: ref<string | null>(null)
+}
 vi.mock("@/hooks/useGitHubLogin.hook", () => ({
-  useGitHubLogin: () => ({ accessToken: ref(null) })
+  useGitHubLogin: () => github
 }))
 vi.mock("@/components/SignInAtproto.vue", () => ({ default: { template: "<div />" } }))
-vi.mock("@/components/SignInGithub.vue", () => ({ default: { template: "<div />" } }))
+vi.mock("@/components/SignInGithub.vue", () => ({
+  default: { template: "<div class='sign-in-github' />" }
+}))
 vi.mock("./FeedTitlesDialog.vue", () => ({
   default: {
     props: ["open", "did", "name", "handle"],
@@ -31,6 +37,23 @@ describe("ProfileModal", () => {
   afterEach(() => {
     viewer.did.value = null
     viewer.handle.value = null
+    github.accessToken.value = null
+    github.username.value = null
+  })
+
+  it("offers GitHub sign-in, and no repos link, while signed out", () => {
+    const wrapper = mountModal()
+    expect(wrapper.find(".sign-in-github").exists()).toBe(true)
+    expect(wrapper.find(".profile-modal-repos").exists()).toBe(false)
+  })
+
+  it("shows the GitHub account instead of sign-in once connected", () => {
+    github.accessToken.value = "token"
+    github.username.value = "jean"
+    const wrapper = mountModal()
+    expect(wrapper.find(".sign-in-github").exists()).toBe(false)
+    expect(wrapper.find(".profile-modal-identity").text()).toBe("jean")
+    expect(wrapper.find(".profile-modal-repos").exists()).toBe(true)
   })
 
   it("offers nothing about publishing while signed out of Bluesky", () => {
