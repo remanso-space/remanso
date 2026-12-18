@@ -3,7 +3,7 @@
   "client_name": "Remanso",
   "client_uri": "https://remanso.space",
   "redirect_uris": ["https://remanso.space/"],
-  "scope": "atproto transition:generic",
+  "scope": "atproto transition:generic space:space.remanso.favorites?collection=space.remanso.favoriteRepo&manage=create",
   "grant_types": ["authorization_code", "refresh_token"],
   "response_types": ["code"],
   "application_type": "web",

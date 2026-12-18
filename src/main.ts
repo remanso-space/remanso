@@ -13,6 +13,7 @@ import {
 import { createI18n } from "vue-i18n"
 
 import { messages } from "@/locales/message"
+import { FAVORITES_SCOPE } from "@/modules/atproto/favoriteSpace"
 import {
   clearSession,
   loadSession,
@@ -40,6 +41,8 @@ createApp(App)
     atprotoLoginPlugin({
       clientId: "https://remanso.space/client-metadata.json",
       dev: import.meta.env.DEV,
+      // Must match client-metadata.json.
+      scope: `atproto transition:generic ${FAVORITES_SCOPE}`,
       // The identity hint stays in PouchDB, so a reload paints a handle before
       // any network call. The grant itself lives in the SDK's IndexedDB.
       storage: {
