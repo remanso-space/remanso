@@ -24,6 +24,13 @@ export function usePublicNoteList(options?: UsePublicNoteListOptions) {
 
     const path = options?.did?.value ? `/${options.did.value}/notes` : "/notes"
     const noteAPI = new URL(path, "https://api.remanso.space")
+    // An author's page groups notes under the months they were published, so
+    // it must list them in that order: the default (rkey) is creation order,
+    // and a note dated earlier or later than it was written would split a month.
+    if (options?.did?.value) {
+      noteAPI.searchParams.set("sort", "publishedAt")
+      noteAPI.searchParams.set("order", "desc")
+    }
 
     if (cursor.value) {
       noteAPI.searchParams.set("cursor", cursor.value)

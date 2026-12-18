@@ -143,7 +143,7 @@ describe("PublicNoteListByDidView", () => {
     await flushPromises()
 
     expect(String(fetchMock.mock.calls[0][0])).toBe(
-      "https://api.remanso.space/did:plc:jean/notes"
+      "https://api.remanso.space/did:plc:jean/notes?sort=publishedAt&order=desc"
     )
     expect(wrapper.findAll("li")).toHaveLength(1)
   })
