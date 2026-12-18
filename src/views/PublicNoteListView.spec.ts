@@ -6,6 +6,9 @@ import { createMemoryHistory, createRouter } from "vue-router"
 vi.mock("@/modules/atproto/getAuthor", () => ({
   getAuthors: vi.fn(async () => new Map())
 }))
+vi.mock("@/modules/atproto/getAuthorProfile", () => ({
+  getAuthorProfiles: vi.fn(async () => new Map())
+}))
 vi.mock("vue-atproto-login", () => ({
   useAtprotoLogin: () => ({ did: ref("did:plc:me"), isLoggedIn: ref(true) })
 }))
@@ -155,5 +158,19 @@ describe("PublicNoteListView", () => {
 
     expect(wrapper.text()).not.toContain("No published notes yet.")
     expect(wrapper.text()).not.toContain("Couldn't load")
+  })
+
+  it("names the page and offers its tabs as keyboard-reachable buttons", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({ notes: [], cursor: undefined })
+    })
+    const wrapper = await mountOn("all")
+
+    expect(wrapper.find("h1").text()).toBe("Public notes")
+    const tabs = wrapper.findAll('button[role="tab"]')
+    expect(tabs.map((t) => t.text())).toEqual(["All", "Following"])
+    expect(tabs[0].attributes("aria-selected")).toBe("true")
+    expect(tabs[1].attributes("aria-selected")).toBe("false")
   })
 })

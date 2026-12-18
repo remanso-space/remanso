@@ -123,7 +123,7 @@ const rows = computed<Row[]>(() => {
           <p v-if="row.note.excerpt" class="excerpt">
             {{ row.note.excerpt }}
           </p>
-          <div v-if="$slots.meta" class="text-xs opacity-80 alias">
+          <div v-if="$slots.meta" class="alias text-sm">
             <slot name="meta" :note="row.note" />
           </div>
         </div>

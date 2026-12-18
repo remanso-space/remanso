@@ -1,16 +1,18 @@
 <script setup lang="ts">
+import { computedAsync } from "@vueuse/core"
 import { computed } from "vue"
 import { useAtprotoLogin } from "vue-atproto-login"
 import { useRoute, useRouter } from "vue-router"
 
 import HomeButton from "@/components/HomeButton.vue"
+import NoteByline from "@/components/NoteByline.vue"
 import ProfileModal from "@/components/ProfileModal.vue"
 import PublicNoteList from "@/components/PublicNoteList.vue"
 import UserPill from "@/components/UserPill.vue"
 import { useFollowingNoteList } from "@/hooks/useFollowingNoteList.hook"
 import { useFollows } from "@/hooks/useFollows.hook"
 import { usePublicNoteList } from "@/hooks/usePublicNoteList.hook"
-import { toShortDid } from "@/modules/atproto/shortDid"
+import { getAuthorProfiles } from "@/modules/atproto/getAuthorProfile"
 
 const route = useRoute()
 const router = useRouter()
@@ -31,12 +33,25 @@ const tab = computed<"all" | "following">({
     })
 })
 
+const TABS = [
+  { value: "all", label: "All" },
+  { value: "following", label: "Following" }
+] as const
+
 const followingEnabled = computed(() => tab.value === "following")
 
 const all = usePublicNoteList()
 const following = useFollowingNoteList(follows, followingEnabled)
 
 const current = computed(() => (tab.value === "all" ? all : following))
+
+// Avatars and display names for the bylines, fetched as pages arrive; the
+// cache makes the authors already on screen free.
+const profiles = computedAsync(
+  async () =>
+    getAuthorProfiles(current.value.notes.value.map((note) => note.did)),
+  new Map()
+)
 
 // The following feed is never asked when the follows themselves failed or are
 // empty, so those two cases have to be read off the follows.
@@ -67,21 +82,27 @@ const openProfile = () => {
       <user-pill @click="openProfile" />
     </header>
 
-    <div v-if="isLoggedIn" role="tablist" class="tabs tabs-border">
-      <a
-        role="tab"
-        class="tab"
-        :class="{ 'tab-active': tab === 'all' }"
-        @click="tab = 'all'"
-        >All</a
+    <div class="intro">
+      <h1>Public notes</h1>
+      <div
+        v-if="isLoggedIn"
+        role="tablist"
+        aria-label="Whose notes"
+        class="tabs tabs-border"
       >
-      <a
-        role="tab"
-        class="tab"
-        :class="{ 'tab-active': tab === 'following' }"
-        @click="tab = 'following'"
-        >Following</a
-      >
+        <button
+          v-for="option in TABS"
+          :key="option.value"
+          type="button"
+          role="tab"
+          class="tab"
+          :class="{ 'tab-active': tab === option.value }"
+          :aria-selected="tab === option.value"
+          @click="tab = option.value"
+        >
+          {{ option.label }}
+        </button>
+      </div>
     </div>
 
     <PublicNoteList
@@ -91,21 +112,12 @@ const openProfile = () => {
       :on-load-more="all.onLoadMore"
     >
       <template #meta="{ note }">
-        <router-link
-          v-if="all.getAuthor(note.did)"
-          :to="{
-            name: 'PublicNoteListByDidView',
-            params: { shortDid: toShortDid(note.did) }
-          }"
-          class="link link-hover"
-        >
-          {{ all.getAuthor(note.did) }}
-        </router-link>
-        <template v-if="note.publishedAt">
-          <span>&nbsp;•&nbsp;</span>
-          <span>{{ new Date(note.publishedAt).toLocaleDateString() }}</span>
-        </template>
-        <div v-else class="skeleton h-4 w-20"></div>
+        <note-byline
+          :did="note.did"
+          :handle="all.getAuthor(note.did)"
+          :profile="profiles.get(note.did)"
+          :date="note.publishedAt"
+        />
       </template>
     </PublicNoteList>
 
@@ -116,21 +128,12 @@ const openProfile = () => {
       :on-load-more="following.onLoadMore"
     >
       <template #meta="{ note }">
-        <router-link
-          v-if="following.getAuthor(note.did)"
-          :to="{
-            name: 'PublicNoteListByDidView',
-            params: { shortDid: toShortDid(note.did) }
-          }"
-          class="link link-hover"
-        >
-          {{ following.getAuthor(note.did) }}
-        </router-link>
-        <template v-if="note.publishedAt">
-          <span>&nbsp;•&nbsp;</span>
-          <span>{{ new Date(note.publishedAt).toLocaleDateString() }}</span>
-        </template>
-        <div v-else class="skeleton h-4 w-20"></div>
+        <note-byline
+          :did="note.did"
+          :handle="following.getAuthor(note.did)"
+          :profile="profiles.get(note.did)"
+          :date="note.publishedAt"
+        />
       </template>
     </PublicNoteList>
 
@@ -178,16 +181,24 @@ const openProfile = () => {
     text-align: center;
   }
 
-  .tabs {
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
     width: 100%;
     max-width: 42rem;
-    margin-inline: auto;
+    margin: 1rem auto 1.5rem;
   }
 
   h1 {
-    flex: 1;
-    text-align: center;
-    margin-bottom: 0;
+    margin: 0;
+    line-height: 1.15;
+  }
+
+  .tab {
+    min-height: 2.75rem;
   }
 
   @media screen and (min-width: 769px) {
