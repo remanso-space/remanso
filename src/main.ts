@@ -12,6 +12,7 @@ import {
 import { createI18n } from "vue-i18n"
 
 import { messages } from "@/locales/message"
+import { CLIENT_ID } from "@/modules/atproto/clientId"
 import { FAVORITES_SCOPE } from "@/modules/atproto/favoriteSpace"
 import {
   clearSession,
@@ -27,6 +28,9 @@ import App from "./App.vue"
 applyTheme(isDarkPreferred())
 pauseOtherMediaOnPlay(document)
 
+// The OAuth client reads its scope from the HTTP cache; refresh it so the next launch signs in with the current scope.
+if (!import.meta.env.DEV) fetch(CLIENT_ID, { cache: "reload" }).catch(() => {})
+
 const i18n = createI18n({
   locale: "en",
   messages
@@ -38,7 +42,7 @@ createApp(App)
   .use(createPinia())
   .use(
     atprotoLoginPlugin({
-      clientId: "https://remanso.space/client-metadata.json",
+      clientId: CLIENT_ID,
       dev: import.meta.env.DEV,
       // Must match client-metadata.json.
       scope: `atproto transition:generic ${FAVORITES_SCOPE}`,
