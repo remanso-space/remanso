@@ -15,6 +15,8 @@ export interface PublicNoteListItem {
   title: string
   publishedAt: string
   createdAt: string
+  /** Plain-text opening of the note, from the API. Absent until indexed. */
+  excerpt?: string | null
 }
 
 export interface PublicNote extends PublicNoteListItem {
