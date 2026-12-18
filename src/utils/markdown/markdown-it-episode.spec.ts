@@ -86,6 +86,26 @@ describe("markdownItEpisode", () => {
     expect(html).not.toContain("<b>x</b>")
   })
 
+  it("renders audio with a show as an Episode from the start", () => {
+    const html = render(
+      '![Why we sleep](https://cdn.example.com/ep42.mp3 "Science Friday")'
+    )
+
+    expect(html).toContain('class="episode-citation"')
+    expect(html).toContain('<span class="episode-title">Why we sleep</span>')
+    expect(html).toContain('<span class="episode-show">Science Friday</span>')
+    expect(html).toContain('<span class="episode-moment">from 0:00</span>')
+    expect(html).toContain('src="https://cdn.example.com/ep42.mp3#t=0"')
+    expect(html).not.toContain("html5-audio-player")
+  })
+
+  it("keeps audio without a show as a plain player", () => {
+    const html = render("![Languishing](https://cdn.example.com/ep42.mp3)")
+
+    expect(html).toContain("html5-audio-player")
+    expect(html).not.toContain("episode-citation")
+  })
+
   it("leaves plain audio, images and recordings to their own renderers", () => {
     expect(render("![](song.mp3)")).toContain("<audio")
     expect(render("![](song.mp3)")).not.toContain("episode-citation")

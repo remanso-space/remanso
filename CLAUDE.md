@@ -125,8 +125,10 @@ Subscriptions under `space.remanso.feed.*`) only through standard feeds and link
   on their own `/pub` page. Feeds link back to `/pub/<handle>`, which the view
   resolves to a DID.
 - `![Title](https://…/episode.mp3#t=12:34 "Show")` cites a moment of an Episode
-  (`markdown-it-episode`); `#t=12:34,15:00` cites a clip. The `#t=` fragment is
-  what makes it a citation: without one, audio stays a plain html5Media player.
+  (`markdown-it-episode`); `#t=12:34,15:00` cites a clip, and
+  `![Title](https://…/episode.mp3 "Show")` plays the whole Episode from 0:00. A
+  `#t=` fragment or a show name makes it an Episode: without either,
+  `![](song.mp3)` stays a plain html5Media player.
 
 ### Patterns
 
