@@ -62,14 +62,15 @@ const editingTitles = ref(false)
       >
         <div class="profile-modal-account-head">
           <h4 id="profile-modal-atproto" class="profile-modal-label">
-            Bluesky · ATProto
+            Atmosphere
           </h4>
           <span class="profile-modal-status" :class="{ 'is-on': !!did }">
             {{ did ? "Connected" : "Not connected" }}
           </span>
         </div>
         <p v-if="!did" class="profile-modal-hint">
-          Publish notes under your Bluesky handle.
+          Publish notes under your internet handle. Your Bluesky account
+          works here.
         </p>
         <sign-in-atproto :with-sign-out="true" />
         <div v-if="pubLink" class="profile-modal-pub">
