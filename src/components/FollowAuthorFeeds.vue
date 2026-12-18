@@ -13,7 +13,12 @@ import { copyLink } from "@/utils/copyLink"
 
 import FeedTitlesDialog from "./FeedTitlesDialog.vue"
 
-const props = defineProps<{ did: string; handle?: string }>()
+const props = defineProps<{
+  did: string
+  handle?: string
+  /** A "Follow" button with text, opening below its centre, instead of the bare icon. */
+  labelled?: boolean
+}>()
 
 const withRecordings = computedAsync(
   async () => hasRecordings(props.did),
@@ -63,19 +68,23 @@ const label = computed(() =>
 </script>
 
 <template>
-  <div class="dropdown dropdown-end follow-author-feeds">
+  <div
+    class="dropdown follow-author-feeds"
+    :class="labelled ? 'dropdown-center' : 'dropdown-end'"
+  >
     <div
       tabindex="0"
       role="button"
-      class="btn btn-ghost btn-circle follow-trigger"
+      class="btn follow-trigger"
+      :class="labelled ? 'follow-labelled' : 'btn-ghost btn-circle'"
       :title="label"
       :aria-label="label"
     >
       <!-- Tabler: rss -->
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        width="26"
-        height="26"
+        :width="labelled ? 20 : 26"
+        :height="labelled ? 20 : 26"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -89,6 +98,7 @@ const label = computed(() =>
         <path d="M4 4a16 16 0 0 1 16 16" />
         <path d="M4 11a9 9 0 0 1 9 9" />
       </svg>
+      <span v-if="labelled">Follow</span>
     </div>
     <div tabindex="0" class="dropdown-content feeds-panel">
       <p class="panel-title">{{ label }}</p>
@@ -201,6 +211,21 @@ const label = computed(() =>
   color: var(--link-accent);
 }
 
+.follow-labelled {
+  min-height: 2.75rem;
+  gap: 0.5rem;
+  padding-inline: 1.25rem;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 9999px;
+  font-size: 1rem;
+  font-weight: 600;
+
+  &:hover {
+    background: color-mix(in oklab, var(--link-accent) 10%, transparent);
+  }
+}
+
 .feeds-panel {
   /* Lifted off the page on every theme: a dark theme's base-200/300 are darker
      than its base-100, so the surface mixes toward the text colour instead. */
@@ -221,6 +246,7 @@ const label = computed(() =>
   box-shadow: 0 18px 40px -12px rgb(0 0 0 / 45%);
   font-size: 1rem;
   line-height: 1.4;
+  text-align: start;
 }
 
 .panel-title {
@@ -303,7 +329,7 @@ const label = computed(() =>
 }
 
 /* On a phone the panel takes the header's full width: anchored to the icon it
-   left a strip of the list showing at its side. The header is the positioned
+   left a strip of the list showing at its side. The masthead is the positioned
    ancestor there (see PublicNoteListByDidView). */
 @media (max-width: 640px) {
   .follow-author-feeds {

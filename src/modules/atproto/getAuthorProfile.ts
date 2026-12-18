@@ -2,6 +2,7 @@ export interface AuthorProfile {
   displayName?: string
   avatar?: string
   description?: string
+  banner?: string
 }
 
 const cache = new Map<string, AuthorProfile>()
@@ -29,7 +30,8 @@ export const getAuthorProfile = async (did: string): Promise<AuthorProfile> => {
     const profile: AuthorProfile = {
       displayName: asText(body.displayName),
       avatar: asText(body.avatar),
-      description: asText(body.description)
+      description: asText(body.description),
+      banner: asText(body.banner)
     }
     cache.set(did, profile)
     return profile

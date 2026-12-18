@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computedAsync } from "@vueuse/core"
+import { computedAsync, useTitle } from "@vueuse/core"
 import { computed, ref, watch } from "vue"
 
 import FollowAuthorFeeds from "@/components/FollowAuthorFeeds.vue"
@@ -9,6 +9,7 @@ import SkeletonLoader from "@/components/SkeletonLoader.vue"
 import { usePublicNoteList } from "@/hooks/usePublicNoteList.hook"
 import { getAuthor } from "@/modules/atproto/getAuthor"
 import { getAuthorProfile } from "@/modules/atproto/getAuthorProfile"
+import { describeStats, getAuthorStats } from "@/modules/atproto/getAuthorStats"
 import { isHandle, resolvePubDid } from "@/modules/atproto/resolvePubDid"
 import { fromShortDid } from "@/modules/atproto/shortDid"
 
@@ -49,10 +50,31 @@ const displayName = computed(
   () => profile.value?.displayName || handle.value || props.shortDid
 )
 const initial = computed(() => (displayName.value[0] ?? "?").toUpperCase())
+const stats = computedAsync(async () =>
+  did.value ? getAuthorStats(did.value) : null
+)
+const statsLine = computed(() =>
+  stats.value?.notes ? describeStats(stats.value, "en-GB") : undefined
+)
+
+// A Bluesky CDN link can go stale: drop the image rather than show a broken one.
 const avatarFailed = ref(false)
-watch(did, () => (avatarFailed.value = false))
+const bannerFailed = ref(false)
+watch(did, () => {
+  avatarFailed.value = false
+  bannerFailed.value = false
+})
 const showAvatar = computed(
   () => !!profile.value?.avatar && !avatarFailed.value
+)
+const showBanner = computed(
+  () => !!profile.value?.banner && !bannerFailed.value
+)
+
+useTitle(() =>
+  author.value || unknownHandle.value
+    ? `${displayName.value} on Remanso`
+    : undefined
 )
 </script>
 
@@ -60,9 +82,17 @@ const showAvatar = computed(
   <main class="public-note-list-view">
     <div class="header">
       <home-button />
-      <follow-author-feeds v-if="did" :did="did" :handle="handle" />
     </div>
-    <header class="masthead">
+    <header class="masthead" :class="{ 'has-banner': showBanner }">
+      <img
+        v-if="showBanner"
+        :src="profile?.banner"
+        alt=""
+        width="1500"
+        height="500"
+        class="masthead-banner"
+        @error="bannerFailed = true"
+      />
       <template v-if="author || unknownHandle">
         <img
           v-if="showAvatar"
@@ -84,9 +114,17 @@ const showAvatar = computed(
         <p v-if="handle && displayName !== handle" class="masthead-handle">
           @{{ handle }}
         </p>
+        <p v-if="statsLine" class="masthead-stats">{{ statsLine }}</p>
         <p v-if="profile?.description" class="masthead-bio">
           {{ profile.description }}
         </p>
+        <follow-author-feeds
+          v-if="did"
+          class="masthead-follow"
+          :did="did"
+          :handle="handle"
+          labelled
+        />
       </template>
       <template v-else>
         <div class="masthead-avatar skeleton"></div>
@@ -102,13 +140,8 @@ const showAvatar = computed(
       :notes="notes"
       :can-load-more="canLoadMore"
       :on-load-more="onLoadMore"
-    >
-      <template #meta="{ note }">
-        <span v-if="note.publishedAt">
-          {{ new Date(note.publishedAt).toLocaleDateString() }}
-        </span>
-      </template>
-    </PublicNoteList>
+      group-by-month
+    />
     <skeleton-loader
       v-if="isLoading && notes.length === 0"
       class="skeleton-list"
@@ -135,8 +168,6 @@ const showAvatar = computed(
   padding-right: 1rem;
 
   .header {
-    /* Anchors the follow panel, which spans the header on a phone. */
-    position: relative;
     margin-top: 1rem;
     display: flex;
     justify-content: space-between;
@@ -160,6 +191,10 @@ const showAvatar = computed(
   }
 
   .masthead {
+    --avatar-size: clamp(4.5rem, 18vw, 6rem);
+
+    /* Anchors the follow panel, which spans the masthead on a phone. */
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -170,9 +205,18 @@ const showAvatar = computed(
     text-align: center;
   }
 
+  .masthead-banner {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 1;
+    border-radius: var(--radius-box);
+    object-fit: cover;
+  }
+
   .masthead-avatar {
-    width: clamp(4.5rem, 18vw, 6rem);
-    height: clamp(4.5rem, 18vw, 6rem);
+    position: relative;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
     margin-bottom: 0.5rem;
     border-radius: 9999px;
     object-fit: cover;
@@ -193,6 +237,21 @@ const showAvatar = computed(
     margin: 0;
     line-height: 1.15;
     overflow-wrap: anywhere;
+  }
+
+  /* The avatar straddles the banner's lower edge. */
+  .has-banner .masthead-avatar {
+    margin-top: calc(var(--avatar-size) / -2 - 0.5rem);
+  }
+
+  .masthead-stats {
+    margin: 0;
+    font-size: 0.875rem;
+    color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+  }
+
+  .masthead-follow {
+    margin-top: 1rem;
   }
 
   .masthead-handle {

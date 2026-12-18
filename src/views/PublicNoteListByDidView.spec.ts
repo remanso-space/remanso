@@ -8,6 +8,10 @@ vi.mock("@/modules/atproto/getAuthor", () => ({
 vi.mock("@/modules/atproto/getAuthorProfile", () => ({
   getAuthorProfile: vi.fn(async () => ({}))
 }))
+vi.mock("@/modules/atproto/getAuthorStats", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getAuthorStats: vi.fn(async () => null)
+}))
 vi.mock("@/components/HomeButton.vue", () => ({
   default: { template: "<button />" }
 }))
@@ -27,6 +31,7 @@ vi.mock("@/components/PublicNoteList.vue", () => ({
 import PublicNoteList from "@/components/PublicNoteList.vue"
 import { getAuthor } from "@/modules/atproto/getAuthor"
 import { getAuthorProfile } from "@/modules/atproto/getAuthorProfile"
+import { getAuthorStats } from "@/modules/atproto/getAuthorStats"
 
 import PublicNoteListByDidView from "./PublicNoteListByDidView.vue"
 
@@ -56,6 +61,7 @@ describe("PublicNoteListByDidView", () => {
       pds: "https://x"
     }))
     vi.mocked(getAuthorProfile).mockResolvedValue({})
+    vi.mocked(getAuthorStats).mockResolvedValue(null)
     fetchMock.mockReset()
     vi.stubGlobal("fetch", fetchMock)
   })
@@ -171,7 +177,12 @@ describe("PublicNoteListByDidView", () => {
     vi.mocked(getAuthorProfile).mockResolvedValue({
       displayName: "Jean",
       avatar: "https://cdn.example/a.jpg",
-      description: "Notes on software."
+      description: "Notes on software.",
+      banner: "https://cdn.example/b.jpg"
+    })
+    vi.mocked(getAuthorStats).mockResolvedValue({
+      notes: 42,
+      firstPublishedAt: "2025-03-02T00:00:00Z"
     })
     fetchMock.mockReturnValue(new Promise(() => {}))
     const wrapper = mount(PublicNoteListByDidView, {
@@ -185,6 +196,12 @@ describe("PublicNoteListByDidView", () => {
     expect(wrapper.find("h1").text()).toBe("Jean")
     expect(wrapper.find(".masthead-handle").text()).toBe("@jean.example")
     expect(wrapper.find(".masthead-bio").text()).toBe("Notes on software.")
+    expect(wrapper.find(".masthead-stats").text()).toBe(
+      "42 notes, writing since March 2025"
+    )
+    expect(wrapper.find("img.masthead-banner").attributes("src")).toBe(
+      "https://cdn.example/b.jpg"
+    )
   })
 
   it("falls back to the handle and an initial without a profile", async () => {
@@ -197,5 +214,7 @@ describe("PublicNoteListByDidView", () => {
     expect(wrapper.find("h1").text()).toBe("jean.example")
     expect(wrapper.find(".masthead-handle").exists()).toBe(false)
     expect(wrapper.find(".masthead-initial").text()).toBe("J")
+    expect(wrapper.find(".masthead-stats").exists()).toBe(false)
+    expect(wrapper.find(".masthead-banner").exists()).toBe(false)
   })
 })

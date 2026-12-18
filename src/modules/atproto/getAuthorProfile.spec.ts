@@ -16,14 +16,16 @@ describe("getAuthorProfile", () => {
       json: async () => ({
         displayName: " Jean ",
         avatar: "https://cdn.example/a.jpg",
-        description: ""
+        description: "",
+        banner: "https://cdn.example/b.jpg"
       })
     })
 
     expect(await getAuthorProfile("did:plc:jean")).toEqual({
       displayName: "Jean",
       avatar: "https://cdn.example/a.jpg",
-      description: undefined
+      description: undefined,
+      banner: "https://cdn.example/b.jpg"
     })
     expect(String(fetchMock.mock.calls[0][0])).toBe(
       "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=did%3Aplc%3Ajean"
