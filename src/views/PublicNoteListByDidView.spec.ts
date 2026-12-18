@@ -5,6 +5,9 @@ vi.mock("@/modules/atproto/getAuthor", () => ({
   getAuthor: vi.fn(async () => ({ handle: "jean.example", pds: "https://x" })),
   getAuthors: vi.fn(async () => new Map())
 }))
+vi.mock("@/modules/atproto/getAuthorProfile", () => ({
+  getAuthorProfile: vi.fn(async () => ({}))
+}))
 vi.mock("@/components/HomeButton.vue", () => ({
   default: { template: "<button />" }
 }))
@@ -23,6 +26,7 @@ vi.mock("@/components/PublicNoteList.vue", () => ({
 
 import PublicNoteList from "@/components/PublicNoteList.vue"
 import { getAuthor } from "@/modules/atproto/getAuthor"
+import { getAuthorProfile } from "@/modules/atproto/getAuthorProfile"
 
 import PublicNoteListByDidView from "./PublicNoteListByDidView.vue"
 
@@ -51,6 +55,7 @@ describe("PublicNoteListByDidView", () => {
       handle: "jean.example",
       pds: "https://x"
     }))
+    vi.mocked(getAuthorProfile).mockResolvedValue({})
     fetchMock.mockReset()
     vi.stubGlobal("fetch", fetchMock)
   })
@@ -160,5 +165,37 @@ describe("PublicNoteListByDidView", () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain("No published notes yet.")
+  })
+
+  it("introduces the author with their avatar, name, handle and bio", async () => {
+    vi.mocked(getAuthorProfile).mockResolvedValue({
+      displayName: "Jean",
+      avatar: "https://cdn.example/a.jpg",
+      description: "Notes on software."
+    })
+    fetchMock.mockReturnValue(new Promise(() => {}))
+    const wrapper = mount(PublicNoteListByDidView, {
+      props: { shortDid: "a" }
+    })
+    await flushPromises()
+
+    expect(wrapper.find("img.masthead-avatar").attributes("src")).toBe(
+      "https://cdn.example/a.jpg"
+    )
+    expect(wrapper.find("h1").text()).toBe("Jean")
+    expect(wrapper.find(".masthead-handle").text()).toBe("@jean.example")
+    expect(wrapper.find(".masthead-bio").text()).toBe("Notes on software.")
+  })
+
+  it("falls back to the handle and an initial without a profile", async () => {
+    fetchMock.mockReturnValue(new Promise(() => {}))
+    const wrapper = mount(PublicNoteListByDidView, {
+      props: { shortDid: "a" }
+    })
+    await flushPromises()
+
+    expect(wrapper.find("h1").text()).toBe("jean.example")
+    expect(wrapper.find(".masthead-handle").exists()).toBe(false)
+    expect(wrapper.find(".masthead-initial").text()).toBe("J")
   })
 })
