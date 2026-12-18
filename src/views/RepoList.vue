@@ -4,6 +4,7 @@ import fontColorContrast from "font-color-contrast"
 import { getHex } from "pastel-color"
 import { computed, ref } from "vue"
 
+import FavoritesSyncNotice from "@/components/FavoritesSyncNotice.vue"
 import HwTopNav from "@/components/HwTopNav.vue"
 import ProfileModal from "@/components/ProfileModal.vue"
 import SignInGithub from "@/components/SignInGithub.vue"
@@ -149,6 +150,7 @@ const isStarred = (repo: RepoBase) => favoriteCheckboxes.value.includes(repo.id)
         <!-- Favorites -->
         <section class="rl-section">
           <div class="section-label mono">§ starred</div>
+          <FavoritesSyncNotice />
           <p
             v-if="filteredFavoriteRepos.length === 0 && filterQuery"
             class="rl-empty"

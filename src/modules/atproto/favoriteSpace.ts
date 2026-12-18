@@ -4,6 +4,16 @@ export const FAVORITE_REPO_COLLECTION = "space.remanso.favoriteRepo"
 export const FAVORITES_SKEY = "self"
 export const FAVORITES_SCOPE = `space:${FAVORITES_SPACE_TYPE}?collection=${FAVORITE_REPO_COLLECTION}&manage=create`
 
+/** Whether a granted OAuth scope lets the app read and write the favorites space. */
+export const hasFavoritesScope = (scope: string): boolean =>
+  scope
+    .split(" ")
+    .some(
+      (value) =>
+        value === `space:${FAVORITES_SPACE_TYPE}` ||
+        value.startsWith(`space:${FAVORITES_SPACE_TYPE}?`)
+    )
+
 export interface RemoteFavorite {
   repoId: string
   name: string

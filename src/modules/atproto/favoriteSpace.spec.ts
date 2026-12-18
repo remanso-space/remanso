@@ -5,6 +5,7 @@ import {
   FAVORITE_REPO_COLLECTION,
   FAVORITES_SCOPE,
   favoritesSpaceRef,
+  hasFavoritesScope,
   listRemoteFavorites,
   mergeFavorites,
   putRemoteFavorite,
@@ -35,6 +36,16 @@ const favorite = (
 describe("favoriteSpace", () => {
   it("asks for the space scope in the hosted client metadata", () => {
     expect(clientMetadata.scope.split(" ")).toContain(FAVORITES_SCOPE)
+  })
+
+  it("tells whether a granted scope covers the favorites space", () => {
+    expect(hasFavoritesScope("atproto transition:generic")).toBe(false)
+    expect(
+      hasFavoritesScope(
+        `atproto transition:generic space:space.remanso.favorites?authority=${did}&collection=space.remanso.favoriteRepo&manage=create`
+      )
+    ).toBe(true)
+    expect(hasFavoritesScope("space:space.remanso.favoritesExtra")).toBe(false)
   })
 
   it("lists every page of the personal space", async () => {

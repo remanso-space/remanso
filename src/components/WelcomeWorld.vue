@@ -5,6 +5,7 @@ import { computed, onMounted, ref } from "vue"
 import { useAtprotoLogin } from "vue-atproto-login"
 import { useRouter } from "vue-router"
 
+import FavoritesSyncNotice from "@/components/FavoritesSyncNotice.vue"
 import GhRepoForm from "@/components/GhRepoForm.vue"
 import HwTopNav from "@/components/HwTopNav.vue"
 import ProfileModal from "@/components/ProfileModal.vue"
@@ -199,6 +200,7 @@ onMounted(() => {
               <div class="section-label mono" style="margin-top: 0">
                 § your repos
               </div>
+              <FavoritesSyncNotice />
               <div
                 v-if="savedFavoriteRepos.length"
                 class="favs-grid"

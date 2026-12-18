@@ -4,6 +4,7 @@ import { useAtprotoLogin } from "vue-atproto-login"
 import { data, generateId } from "@/data/data"
 import { DataType } from "@/data/DataType.enum"
 import {
+  hasFavoritesScope,
   listRemoteFavorites,
   mergeFavorites,
   putRemoteFavorite,
@@ -46,6 +47,9 @@ const toLocal = (favorite: RemoteFavorite): FavoriteRepo => ({
   isFavorite: favorite.isFavorite,
   updatedAt: favorite.updatedAt
 })
+
+/** Signed in with a session granted before the favorites space existed: only a new sign-in adds the scope. */
+const needsSpaceSignIn = ref(false)
 
 let syncing: Promise<void> | null = null
 
@@ -93,13 +97,16 @@ export const useFavoriteRepos = () => {
   const currentSession = async () => {
     if (!did.value) return null
     const session = await getSession().catch(() => null)
-    return session
-      ? {
-          did: session.did,
-          fetchHandler: session.fetchHandler.bind(session),
-          grantedScope: async () => (await session.getTokenInfo(false)).scope
-        }
-      : null
+    if (!session) return null
+    const grantedScope = async () => (await session.getTokenInfo(false)).scope
+    const scope = await grantedScope().catch(() => null)
+    needsSpaceSignIn.value = scope !== null && !hasFavoritesScope(scope)
+    if (needsSpaceSignIn.value) return null
+    return {
+      did: session.did,
+      fetchHandler: session.fetchHandler.bind(session),
+      grantedScope
+    }
   }
 
   const savedFavoriteRepos = computed(() => {
@@ -119,7 +126,10 @@ export const useFavoriteRepos = () => {
   watch(
     did,
     async (value) => {
-      if (!value) return
+      if (!value) {
+        needsSpaceSignIn.value = false
+        return
+      }
       const session = await currentSession()
       if (session) await syncWithSpace(session)
     },
@@ -151,6 +161,7 @@ export const useFavoriteRepos = () => {
   return {
     savedRepos,
     savedFavoriteRepos,
+    needsSpaceSignIn,
     addFavorite: (repo: RepoBase) => toggleFavorite(repo, true),
     removeFavorite: (repo: RepoBase) => toggleFavorite(repo, false)
   }
