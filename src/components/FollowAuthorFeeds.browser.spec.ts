@@ -52,7 +52,7 @@ const mountInHeader = () =>
 
 const open = async () => {
   await page
-    .getByRole("button", { name: "Follow @apoena.dev in a reader" })
+    .getByRole("button", { name: "Subscribe to @apoena.dev in a reader" })
     .click()
   await expect
     .element(page.getByText("Recordings", { exact: true }))

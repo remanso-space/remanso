@@ -16,7 +16,7 @@ import FeedTitlesDialog from "./FeedTitlesDialog.vue"
 const props = defineProps<{
   did: string
   handle?: string
-  /** A "Follow" button with text, opening below its centre, instead of the bare icon. */
+  /** A "Subscribe" button with text, opening below its centre, instead of the bare icon. */
   labelled?: boolean
 }>()
 
@@ -63,22 +63,48 @@ const isAuthor = computed(() => viewerDid.value === props.did)
 const editingTitles = ref(false)
 
 const label = computed(() =>
-  props.handle ? `Follow @${props.handle} in a reader` : "Follow in a reader"
+  props.handle
+    ? `Subscribe to @${props.handle} in a reader`
+    : "Subscribe in a reader"
 )
+
+// The panel is a focus dropdown: it shows while focus is inside. Esc closes it
+// and hands focus back to the trigger, which then has to be pressed to reopen.
+const trigger = ref<HTMLElement>()
+const dismissed = ref(false)
+const dismiss = () => {
+  if (editingTitles.value) return
+  dismissed.value = true
+  trigger.value?.focus()
+}
+const reopen = () => (dismissed.value = false)
+const onFocusOut = (event: FocusEvent) => {
+  const root = event.currentTarget as HTMLElement
+  if (!root.contains(event.relatedTarget as Node | null)) reopen()
+}
 </script>
 
 <template>
   <div
     class="dropdown follow-author-feeds"
-    :class="labelled ? 'dropdown-center' : 'dropdown-end'"
+    :class="[
+      labelled ? 'dropdown-center' : 'dropdown-end',
+      { 'dropdown-close': dismissed }
+    ]"
+    @keydown.esc="dismiss"
+    @focusout="onFocusOut"
   >
     <div
+      ref="trigger"
       tabindex="0"
       role="button"
       class="btn follow-trigger"
       :class="labelled ? 'follow-labelled' : 'btn-ghost btn-circle'"
       :title="label"
       :aria-label="label"
+      @click="reopen"
+      @keydown.enter.prevent="reopen"
+      @keydown.space.prevent="reopen"
     >
       <!-- Tabler: rss -->
       <svg
@@ -98,7 +124,7 @@ const label = computed(() =>
         <path d="M4 4a16 16 0 0 1 16 16" />
         <path d="M4 11a9 9 0 0 1 9 9" />
       </svg>
-      <span v-if="labelled">Follow</span>
+      <span v-if="labelled">Subscribe</span>
     </div>
     <div tabindex="0" class="dropdown-content feeds-panel">
       <p class="panel-title">{{ label }}</p>

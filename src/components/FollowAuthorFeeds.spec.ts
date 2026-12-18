@@ -39,7 +39,7 @@ describe("FollowAuthorFeeds", () => {
     await flushPromises()
 
     expect(wrapper.find('[role="button"]').attributes("aria-label")).toBe(
-      "Follow @jean.example in a reader"
+      "Subscribe to @jean.example in a reader"
     )
     expect(wrapper.find('[data-feed="notes"]').exists()).toBe(true)
     expect(wrapper.find('[data-feed="recordings"]').exists()).toBe(false)
@@ -73,5 +73,24 @@ describe("FollowAuthorFeeds", () => {
     await flushPromises()
     await author.find(".edit-titles").trigger("click")
     expect(author.find(".titles-dialog").exists()).toBe(true)
+  })
+
+  it("closes on Esc, hands focus back to the trigger, and reopens on press", async () => {
+    stubRecordings([])
+    const wrapper = mount(FollowAuthorFeeds, {
+      props: { did, labelled: true },
+      attachTo: document.body
+    })
+    await flushPromises()
+    const trigger = wrapper.find('[role="button"]')
+    expect(trigger.text()).toBe("Subscribe")
+
+    await wrapper.find(".action-open").trigger("keydown", { key: "Escape" })
+    expect(wrapper.classes()).toContain("dropdown-close")
+    expect(document.activeElement).toBe(trigger.element)
+
+    await trigger.trigger("keydown", { key: "Enter" })
+    expect(wrapper.classes()).not.toContain("dropdown-close")
+    wrapper.unmount()
   })
 })
