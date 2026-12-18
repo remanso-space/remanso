@@ -27,7 +27,6 @@
     "@mdit/plugin-tab": "^2.1.1",
     "@octokit/core": "^7.0.8",
     "@octokit/rest": "^22.0.1",
-    "@openpanel/web": "^1.4.4",
     "@shikijs/langs": "^4.6.0",
     "@shikijs/markdown-it": "^4.6.0",
     "@shikijs/themes": "^4.6.0",

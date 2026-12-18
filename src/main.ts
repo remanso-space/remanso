@@ -1,6 +1,5 @@
 import "notyf/notyf.min.css"
 import "./styles/app.css"
-import "@/analytics/openpanel"
 
 import { createPinia } from "pinia"
 import { createApp } from "vue"
