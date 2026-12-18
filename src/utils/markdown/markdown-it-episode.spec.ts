@@ -94,9 +94,24 @@ describe("markdownItEpisode", () => {
     expect(html).toContain('class="episode-citation"')
     expect(html).toContain('<span class="episode-title">Why we sleep</span>')
     expect(html).toContain('<span class="episode-show">Science Friday</span>')
-    expect(html).toContain('<span class="episode-moment">from 0:00</span>')
-    expect(html).toContain('src="https://cdn.example.com/ep42.mp3#t=0"')
+    expect(html).not.toContain("episode-moment")
+    expect(html).toContain('aria-label="Why we sleep"')
+    expect(html).toContain('src="https://cdn.example.com/ep42.mp3"')
     expect(html).not.toContain("html5-audio-player")
+  })
+
+  it("shows no time for a moment cited from 0:00", () => {
+    const html = render('![Ep](https://cdn.example.com/ep42.mp3#t=0:00 "Show")')
+
+    expect(html).toContain('class="episode-citation"')
+    expect(html).not.toContain("episode-moment")
+    expect(html).not.toContain("from 0:00")
+  })
+
+  it("keeps the time of a clip that starts at 0:00", () => {
+    const html = render("![Ep](https://cdn.example.com/ep42.mp3#t=0,1:00)")
+
+    expect(html).toContain('<span class="episode-moment">0:00–1:00</span>')
   })
 
   it("keeps audio without a show as a plain player", () => {

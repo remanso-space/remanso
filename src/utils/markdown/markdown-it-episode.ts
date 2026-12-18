@@ -52,16 +52,19 @@ export const parseEpisodeMoment = (src: string): EpisodeMoment | null => {
 
 const formatTime = (seconds: number) => formatDuration(seconds) ?? "0:00"
 
-export const formatMoment = ({ start, end }: EpisodeMoment): string =>
-  end === undefined
-    ? `from ${formatTime(start)}`
-    : `${formatTime(start)}–${formatTime(end)}`
+/** Empty for a whole Episode, played from 0:00: there is no moment to show. */
+export const formatMoment = ({ start, end }: EpisodeMoment): string => {
+  if (end !== undefined) return `${formatTime(start)}–${formatTime(end)}`
+  return start === 0 ? "" : `from ${formatTime(start)}`
+}
 
 // Tabler: headphones
 const HEADPHONES_ICON =
   '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2l0 -3"/><path d="M15 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2l0 -3"/><path d="M4 15v-3a8 8 0 0 1 16 0v3"/></svg>'
 
-type Token = Parameters<NonNullable<MarkdownIt["renderer"]["rules"]["image"]>>[0][number]
+type Token = Parameters<
+  NonNullable<MarkdownIt["renderer"]["rules"]["image"]>
+>[0][number]
 
 const renderEpisode = (
   md: MarkdownIt,
@@ -73,20 +76,22 @@ const renderEpisode = (
   const show = String(token.attrGet("title") ?? "").trim()
   const when = formatMoment(moment)
   const fragment =
-    moment.end === undefined
-      ? `#t=${moment.start}`
-      : `#t=${moment.start},${moment.end}`
+    moment.end !== undefined
+      ? `#t=${moment.start},${moment.end}`
+      : moment.start === 0
+        ? ""
+        : `#t=${moment.start}`
   const audioUrl = escape(moment.audioUrl)
 
   return [
-    `<span class="episode-citation" role="figure" aria-label="${escape(`${title}, ${when}`)}">`,
+    `<span class="episode-citation" role="figure" aria-label="${escape(when ? `${title}, ${when}` : title)}">`,
     `<span class="episode-caption">`,
     HEADPHONES_ICON,
     `<span class="episode-heading">`,
     `<span class="episode-title">${escape(title)}</span>`,
     show ? `<span class="episode-show">${escape(show)}</span>` : "",
     `</span>`,
-    `<span class="episode-moment">${escape(when)}</span>`,
+    when ? `<span class="episode-moment">${escape(when)}</span>` : "",
     `</span>`,
     `<audio controls preload="metadata" src="${audioUrl}${fragment}">`,
     `<a href="${audioUrl}">${escape(title)}</a>`,
@@ -104,8 +109,9 @@ const renderEpisode = (
  *   html5Media keys off a trailing extension, which `#t=…` hides, so it arrives
  *   as an image; like markdownItRecording, this overrides the image renderer.
  * - `![Episode title](https://…/episode.mp3 "Show")`, a whole Episode, played
- *   from the start. It arrives as audio; the show name is what tells it apart
- *   from `![](song.mp3)`, which stays a plain html5Media player.
+ *   from the start with no time shown, as for `#t=0:00`. It arrives as audio;
+ *   the show name is what tells it apart from `![](song.mp3)`, which stays a
+ *   plain html5Media player.
  *
  * The browser seeks on its own; the times are rewritten to plain seconds, the
  * `#t=` form with the widest browser support. Spans rather than a figure,
