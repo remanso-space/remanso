@@ -47,6 +47,7 @@ describe("PublicNoteList", () => {
       [
         note("c", "2026-08-08T00:00:00.000Z"),
         note("b", "2026-08-07T00:00:00.000Z"),
+        note("b2", "2026-08-07T00:00:00.000Z"),
         note("a", "2026-07-31T00:00:00.000Z")
       ],
       true
@@ -64,16 +65,33 @@ describe("PublicNoteList", () => {
         timeZone: "UTC"
       })
     ])
-    const days = wrapper.findAll("time.day")
-    expect(days.map((d) => d.text())).toEqual(["8", "7", "31"])
-    expect(days[2].attributes("datetime")).toBe("2026-07-31")
+    const days = wrapper.findAll(".day")
+    expect(wrapper.findAll(".day-number").map((d) => d.text())).toEqual([
+      "08",
+      "07",
+      "31"
+    ])
+    // The second note of 7 August leaves its gutter empty.
+    expect(days.map((d) => d.find("time").exists())).toEqual([
+      true,
+      true,
+      false,
+      true
+    ])
+    expect(days[3].find("time").attributes("datetime")).toBe("2026-07-31")
+    expect(days[0].find(".day-weekday").text()).toBe(
+      new Date("2026-08-08").toLocaleDateString(undefined, {
+        weekday: "short",
+        timeZone: "UTC"
+      })
+    )
   })
 
   it("lists flat, without days, when not grouped", () => {
     const wrapper = mountList([note("a", "2026-08-08T00:00:00.000Z")])
 
     expect(wrapper.find(".month-heading").exists()).toBe(false)
-    expect(wrapper.find("time.day").exists()).toBe(false)
+    expect(wrapper.find(".day").exists()).toBe(false)
   })
 
   it("shows the excerpt under the title when the API has one", () => {

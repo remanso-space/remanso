@@ -41,7 +41,8 @@ type Row =
       kind: "note"
       key: string
       note: PublicNoteListItem
-      day?: { label: string; datetime: string }
+      /** Only on the first note of a day: the next ones share it. */
+      day?: { number: string; weekday: string; datetime: string }
     }
 
 const rows = computed<Row[]>(() => {
@@ -54,9 +55,11 @@ const rows = computed<Row[]>(() => {
   }
   const result: Row[] = []
   let current: string | undefined
+  let previousDay: string | undefined
   for (const note of props.notes) {
     const date = noteDate(note)
     const key = monthKey(date)
+    const datetime = key ? date.toISOString().slice(0, 10) : undefined
     if (key && key !== current) {
       current = key
       result.push({
@@ -69,13 +72,19 @@ const rows = computed<Row[]>(() => {
       kind: "note",
       key: `${note.did}/${note.rkey}`,
       note,
-      day: key
-        ? {
-            label: String(date.getUTCDate()),
-            datetime: date.toISOString().slice(0, 10)
-          }
-        : undefined
+      day:
+        datetime && datetime !== previousDay
+          ? {
+              number: String(date.getUTCDate()).padStart(2, "0"),
+              weekday: date.toLocaleDateString(undefined, {
+                weekday: "short",
+                timeZone: "UTC"
+              }),
+              datetime
+            }
+          : undefined
     })
+    previousDay = datetime
   }
   return result
 })
@@ -92,9 +101,12 @@ const rows = computed<Row[]>(() => {
         <h2>{{ row.label }}</h2>
       </li>
       <li v-else class="list-row">
-        <time v-if="groupByMonth" class="day" :datetime="row.day?.datetime">
-          {{ row.day?.label }}
-        </time>
+        <span v-if="groupByMonth" class="day">
+          <time v-if="row.day" :datetime="row.day.datetime">
+            <span class="day-number">{{ row.day.number }}</span>
+            <span class="day-weekday">{{ row.day.weekday }}</span>
+          </time>
+        </span>
         <div class="list-col">
           <router-link
             :to="{
@@ -166,21 +178,45 @@ li.list-row {
   overflow-wrap: anywhere;
 }
 
-/* The day sits in a gutter on the title's baseline, so a month reads as a
-   column of dates down the left edge. */
+/* A date stamp in the left gutter: the day over its weekday, so it reads as a
+   date and not as a count. Repeated days leave the gutter empty. */
 .day {
   flex: none;
-  width: 1.75rem;
-  padding-top: 0.125rem;
+  width: 2.25rem;
   color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+  text-align: center;
+
+  time {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.day-number {
   font-size: 1.2rem;
   line-height: 1.5rem;
   font-variant-numeric: tabular-nums lining-nums;
-  text-align: right;
 }
 
+.day-weekday {
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Each month stays pinned while its notes scroll by; the next one slides over
+   it. Opaque so the titles beneath don't show through. */
 .month-heading {
-  padding: 1.5rem 1rem 0.25rem;
+  list-style: none;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 1.5rem 1rem 0.5rem;
+  background: var(--color-base-100);
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--color-base-content) 8%, transparent);
 
   &:first-child {
     padding-top: 1rem;
