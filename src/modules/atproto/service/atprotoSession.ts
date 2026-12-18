@@ -8,10 +8,13 @@ export const loadSession = (): Promise<AtprotoSession | null> => {
   return data.get<DataType.AtprotoSession, AtprotoSession>(SESSION_ID)
 }
 
-export const saveSession = async (
-  did: string,
-  handle: string
-): Promise<void> => {
+// The worker's update reads then writes, so two saves in parallel share a _rev and one 409s.
+let pendingSave: Promise<void> = Promise.resolve()
+
+const writeSession = async (did: string, handle: string): Promise<void> => {
+  const stored = await loadSession()
+  if (stored?.did === did && stored.handle === handle) return
+
   const session: AtprotoSession = {
     _id: SESSION_ID,
     $type: DataType.AtprotoSession,
@@ -19,6 +22,13 @@ export const saveSession = async (
     handle
   }
   await data.update<DataType.AtprotoSession, AtprotoSession>(session)
+}
+
+export const saveSession = (did: string, handle: string): Promise<void> => {
+  pendingSave = pendingSave
+    .catch(() => undefined)
+    .then(() => writeSession(did, handle))
+  return pendingSave
 }
 
 export const clearSession = (): Promise<boolean> => {
