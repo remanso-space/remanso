@@ -50,7 +50,9 @@ const toLocal = (favorite: RemoteFavorite): FavoriteRepo => ({
 let syncing: Promise<void> | null = null
 
 /** Two-way merge with the user's private ATProto space. Without the space scope it fails and favorites stay local. */
-const syncWithSpace = (session: SpaceSession): Promise<void> => {
+const syncWithSpace = (
+  session: SpaceSession & { grantedScope: () => Promise<string> }
+): Promise<void> => {
   syncing ??= (async () => {
     try {
       await getFavorites()
@@ -73,7 +75,11 @@ const syncWithSpace = (session: SpaceSession): Promise<void> => {
         await getFavorites()
       }
     } catch (e) {
-      console.warn("[favorites] space sync failed, keeping local", e)
+      const granted = await session.grantedScope().catch(() => "unknown")
+      console.warn(
+        `[favorites] space sync failed, keeping local. Granted scope: ${granted}`,
+        e
+      )
     } finally {
       syncing = null
     }
@@ -84,11 +90,15 @@ const syncWithSpace = (session: SpaceSession): Promise<void> => {
 export const useFavoriteRepos = () => {
   const { did, getSession } = useAtprotoLogin()
 
-  const currentSession = async (): Promise<SpaceSession | null> => {
+  const currentSession = async () => {
     if (!did.value) return null
     const session = await getSession().catch(() => null)
     return session
-      ? { did: session.did, fetchHandler: session.fetchHandler.bind(session) }
+      ? {
+          did: session.did,
+          fetchHandler: session.fetchHandler.bind(session),
+          grantedScope: async () => (await session.getTokenInfo(false)).scope
+        }
       : null
   }
 
