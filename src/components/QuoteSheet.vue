@@ -91,7 +91,7 @@ const add = (payload: QuoteAdd) => {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin: 0 0 0.5rem;
+  margin: 0 0 1.5rem;
   font-size: 1.25rem;
 
   svg {

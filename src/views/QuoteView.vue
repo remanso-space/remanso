@@ -213,7 +213,24 @@ const openNote = () => {
     </h1>
 
     <div v-if="added" role="status" class="added">
-      <span>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="icon icon-tabler icon-tabler-circle-check"
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        stroke-width="1.5"
+        stroke="currentColor"
+        fill="none"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+        <path d="M9 12l2 2l4 -4" />
+      </svg>
+      <span class="added-text">
         Added to <strong>{{ added.title }}</strong>
       </span>
       <button type="button" class="btn btn-sm btn-ghost" @click="openNote">
@@ -317,7 +334,7 @@ const openNote = () => {
 .quote-view {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.5rem;
   width: min(100%, 40rem);
   margin: 0 auto;
   padding: 1.5rem 1rem 3rem;
@@ -336,31 +353,39 @@ const openNote = () => {
   }
 }
 
+/* Same rule as the passage, in the success colour: the quote has landed. */
 .added {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-box);
-  background-color: var(--color-base-200);
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-inline-start: 3px solid var(--color-success);
+  border-radius: 0 var(--radius-field) var(--radius-field) 0;
+  background-color: color-mix(in oklab, var(--color-success) 10%, transparent);
+
+  svg {
+    flex: none;
+    color: var(--color-success);
+  }
+}
+
+.added-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .target {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.5rem;
 }
 
-/* A citation strip: where the passage lands, recessed like a source line. */
 .target-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.5rem 0.375rem 0.5rem 0.875rem;
-  border-radius: var(--radius-box);
-  background-color: var(--color-base-200);
 }
 
 .target-name {
@@ -369,19 +394,24 @@ const openNote = () => {
   min-width: 0;
 
   strong {
+    font-size: 1.125rem;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
 }
 
+.repo,
+.hint {
+  color: color-mix(in oklab, var(--color-base-content) 75%, transparent);
+}
+
 .repo {
-  font-size: 0.8125rem;
-  opacity: 0.75;
+  font-size: 0.875rem;
 }
 
 .hint {
   margin: 0;
   font-size: 0.9375rem;
-  opacity: 0.8;
 }
 
 .loading-row {
