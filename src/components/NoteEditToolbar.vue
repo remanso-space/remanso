@@ -1,7 +1,12 @@
 <script lang="ts" setup>
-import { ref } from "vue"
+import { useResizeObserver } from "@vueuse/core"
+import { nextTick, ref, watch } from "vue"
 
-defineProps<{ canAttachAudio: boolean; busy: boolean; dirty: boolean }>()
+const props = defineProps<{
+  canAttachAudio: boolean
+  busy: boolean
+  dirty: boolean
+}>()
 
 const emit = defineEmits<{
   image: [file: File]
@@ -15,6 +20,37 @@ const emit = defineEmits<{
 const imageInput = ref<HTMLInputElement | null>(null)
 const audioInput = ref<HTMLInputElement | null>(null)
 
+// Labels drop when the toolbar itself is too narrow for them, not the
+// viewport: a stacked pane is narrow on a wide screen too, and the tools then
+// slid under the commit button. The labelled width is only measurable while
+// the labels show, so it is kept for when they are hidden.
+const toolbar = ref<HTMLElement | null>(null)
+const tools = ref<HTMLElement | null>(null)
+const commit = ref<HTMLElement | null>(null)
+const compact = ref(false)
+let labelledWidth = 0
+
+const fit = () => {
+  if (!toolbar.value || !tools.value || !commit.value) return
+  if (!compact.value) {
+    const gap = parseFloat(getComputedStyle(toolbar.value).columnGap) || 0
+    labelledWidth =
+      tools.value.scrollWidth + gap + commit.value.getBoundingClientRect().width
+  }
+  compact.value = toolbar.value.clientWidth < labelledWidth
+}
+
+useResizeObserver(toolbar, fit)
+
+watch(
+  () => props.canAttachAudio,
+  async () => {
+    compact.value = false
+    await nextTick()
+    fit()
+  }
+)
+
 // Clearing the input is what lets the same file be picked twice in a row —
 // without it a re-pick fires no change event.
 const pick = (event: Event, emitFile: (file: File) => void) => {
@@ -26,8 +62,8 @@ const pick = (event: Event, emitFile: (file: File) => void) => {
 </script>
 
 <template>
-  <div class="edit-toolbar">
-    <div class="tools">
+  <div ref="toolbar" class="edit-toolbar" :class="{ compact }">
+    <div ref="tools" class="tools">
       <button
         type="button"
         class="btn btn-sm btn-ghost"
@@ -198,6 +234,7 @@ const pick = (event: Event, emitFile: (file: File) => void) => {
     <!-- Leaving edit mode commits only when something changed, so the button
          says which of the two it will do rather than promising a save. -->
     <button
+      ref="commit"
       type="button"
       class="btn btn-sm commit"
       :class="dirty ? 'btn-primary' : 'btn-outline btn-primary'"
@@ -292,6 +329,9 @@ svg {
   align-items: center;
   gap: 0.25rem;
   min-width: 0;
+  // Last resort when even the icons do not fit: scroll rather than hide a
+  // tool under the commit button.
+  overflow-x: auto;
 }
 
 // The commit button carries its own ink from DaisyUI's primary pair (measured
@@ -312,11 +352,9 @@ svg {
   }
 }
 
-// Insert labels crowd a narrow phone, so they go icon-only there. The commit
+// Insert labels go icon-only when they do not fit (see fit). The commit
 // button keeps its word: a bare floppy is the ambiguity this button replaces.
-@media screen and (max-width: 480px) {
-  .label {
-    display: none;
-  }
+.compact .label {
+  display: none;
 }
 </style>
