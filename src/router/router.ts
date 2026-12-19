@@ -15,10 +15,6 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import("@/views/QuoteView.vue")
   },
   {
-    path: "/share",
-    redirect: (to) => ({ name: "Quote", query: to.query })
-  },
-  {
     path: "/:user/:repo",
     name: "FluxNoteView",
     props: true,
