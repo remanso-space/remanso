@@ -40,7 +40,8 @@
   --hw-leaf: #6b8e4e;
   --hw-serif: "Libertinus Serif", "Iowan Old Style", "Palatino", serif;
   --hw-mono: "Courier Prime", "IBM Plex Mono", ui-monospace, monospace;
-  --hw-topnav-height: 4.25rem;
+  /* The 38px profile pill plus the bar's padding; month headings stick under it. */
+  --hw-topnav-height: 4.875rem;
 
   font-family: var(--hw-serif);
   background: var(--hw-paper);
@@ -136,8 +137,8 @@
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  height: var(--hw-topnav-height);
-  padding: 0 2rem;
+  min-height: var(--hw-topnav-height);
+  padding: 1.25rem 2rem;
   border-bottom: 1px solid var(--hw-rule);
   background: var(--hw-paper);
   position: sticky;
@@ -247,11 +248,11 @@
 
 @media (max-width: 640px) {
   .hw-page {
-    --hw-topnav-height: 3.75rem;
+    --hw-topnav-height: 4.375rem;
   }
 
   .hw-page .topnav {
-    padding: 0 1.25rem;
+    padding: 1rem 1.25rem;
   }
 
   .hw-page .navlink {
