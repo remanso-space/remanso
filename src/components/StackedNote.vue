@@ -240,6 +240,7 @@ const onQuoteAdd = ({ block, chapterIndex }: QuoteAdd) => {
   editKey.value++
   recordQuoteTarget({ user: user.value, repo: repo.value, path: path.value })
   if (mode.value === "edit") toggleMode()
+  else void commitNow()
 }
 
 const { did: atprotoDid, isLoggedIn: isATProtoLoggedIn } = useAtprotoLogin()
@@ -480,6 +481,15 @@ const handleConflict = async () => {
   if (mode.value === "read") toggleMode()
 }
 
+const commitNow = async () => {
+  await checkFreshness()
+  if (freshnessStatus.value === "outdated") {
+    await handleConflict()
+    return
+  }
+  await performSave()
+}
+
 // Ticking a checkbox in read mode rewrites the markdown source in place and
 // commits it, so a note used as a todo list stays usable without entering
 // edit mode. Toggles are debounced into a single commit.
@@ -494,14 +504,7 @@ const canToggleCheckbox = computed(
 const saveCheckboxToggles = async () => {
   if (!hasPendingCheckboxToggle.value || !isDirty.value) return
   hasPendingCheckboxToggle.value = false
-
-  await checkFreshness()
-  if (freshnessStatus.value === "outdated") {
-    await handleConflict()
-    return
-  }
-
-  await performSave()
+  await commitNow()
 }
 
 const debouncedSaveCheckboxToggles = useDebounceFn(
@@ -552,13 +555,7 @@ watch(mode, async (newMode) => {
     return
   }
 
-  await checkFreshness()
-  if (freshnessStatus.value === "outdated") {
-    await handleConflict()
-    return
-  }
-
-  await performSave()
+  await commitNow()
 })
 
 const onConflictDiscard = async () => {
@@ -630,6 +627,35 @@ const onBadgeClick = async () => {
           @click="onBadgeClick"
           class="action"
         />
+        <button
+          v-if="
+            isMarkdown && canPush && loadStatus === 'ready' && mode === 'read'
+          "
+          class="action button is-text is-light"
+          title="Quote a passage"
+          @click="quoteSheetOpen = true"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="icon icon-tabler icon-tabler-quote"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+            <path
+              d="M10 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5"
+            />
+            <path
+              d="M19 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5"
+            />
+          </svg>
+        </button>
         <button
           v-if="
             isMarkdown && canPush && loadStatus === 'ready' && mode === 'read'
@@ -724,7 +750,7 @@ const onBadgeClick = async () => {
       @attach="onRecordingAttached"
     />
     <quote-sheet
-      v-if="canPush && isMarkdown && mode === 'edit'"
+      v-if="canPush && isMarkdown && loadStatus === 'ready'"
       v-model:open="quoteSheetOpen"
       :content="rawContent"
       @add="onQuoteAdd"
