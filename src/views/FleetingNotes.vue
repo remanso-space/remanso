@@ -127,7 +127,7 @@ watch(mode, async (newMode) => {
       :repo="repo"
       :content="content"
     >
-      <sheet-title :eyebrow="`${user}/${repo}`" title="Inbox" />
+      <sheet-title title="Inbox" />
       <div class="actions">
         <button
           v-if="(!hasTodayNote || newContent.trim()) && canPush"

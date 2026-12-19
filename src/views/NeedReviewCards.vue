@@ -29,7 +29,7 @@ const cardNames = computed(() =>
       :repo="repo"
       :with-content="false"
     >
-      <sheet-title :eyebrow="`${user}/${repo}`" title="Cards to review" />
+      <sheet-title title="Cards to review" />
       <ul>
         <li v-for="card in cardNames" :key="card.id">
           {{ card.name }}

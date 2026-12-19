@@ -28,7 +28,7 @@ const {
       :repo="repo"
       :with-content="false"
     >
-      <sheet-title :eyebrow="`${user}/${repo}`" title="Cards" />
+      <sheet-title title="Cards" />
       <section v-if="isLoading">Loading…</section>
       <section v-else-if="cards.length" class="cards">
         <flip-card-list

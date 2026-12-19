@@ -20,7 +20,7 @@ const { notes } = useNotes()
       :repo="repo"
       :with-content="false"
     >
-      <sheet-title :eyebrow="`${user}/${repo}`" title="History">
+      <sheet-title title="History">
         <p>{{ notes.length }} notes</p>
       </sheet-title>
 

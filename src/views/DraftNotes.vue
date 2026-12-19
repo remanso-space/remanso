@@ -16,7 +16,7 @@ const { content } = useFolderNotes(DRAFT_FOLDER)
 <template>
   <div class="draft-notes">
     <flux-note key="draft-notes" :user="user" :repo="repo" :content="content">
-      <sheet-title :eyebrow="`${user}/${repo}`" title="Drafts" />
+      <sheet-title title="Drafts" />
       <template #empty><p>No drafts yet.</p></template>
     </flux-note>
   </div>

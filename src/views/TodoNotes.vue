@@ -314,7 +314,7 @@ const syncLabel = computed(() => {
       :parse-content="false"
       :with-content="false"
     >
-      <sheet-title :eyebrow="`${user}/${repo}`" title="Todo" />
+      <sheet-title title="Todo" />
 
       <p
         v-if="pendingCount > 0 || syncState === 'syncing'"
