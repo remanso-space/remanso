@@ -3,6 +3,7 @@ import { format } from "date-fns"
 import { computed, watch } from "vue"
 
 import FluxNote from "@/components/FluxNote.vue"
+import SheetTitle from "@/components/SheetTitle.vue"
 import { useEditionMode } from "@/hooks/useEditionMode"
 import { useGitHubContent } from "@/hooks/useGitHubContent.hook"
 import { useRouteQueryStackedNotes } from "@/hooks/useRouteQueryStackedNotes.hook"
@@ -126,7 +127,7 @@ watch(mode, async (newMode) => {
       :repo="repo"
       :content="content"
     >
-      <h3 class="subtitle">Inbox</h3>
+      <sheet-title :eyebrow="`${user}/${repo}`" title="Inbox" />
       <div class="actions">
         <button
           v-if="(!hasTodayNote || newContent.trim()) && canPush"
@@ -177,10 +178,6 @@ watch(mode, async (newMode) => {
 .fleeting-notes {
   display: flex;
   flex: 1;
-
-  .subtitle {
-    text-align: center;
-  }
 
   .column {
     display: flex;

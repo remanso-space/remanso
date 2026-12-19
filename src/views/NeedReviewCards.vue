@@ -2,6 +2,7 @@
 import { computed } from "vue"
 
 import FluxNote from "@/components/FluxNote.vue"
+import SheetTitle from "@/components/SheetTitle.vue"
 import { useNeedReviewCards } from "@/modules/card/hooks/useNeedReviewCards"
 import { cardPathFromId } from "@/modules/card/services/repetitionSync"
 
@@ -28,7 +29,7 @@ const cardNames = computed(() =>
       :repo="repo"
       :with-content="false"
     >
-      needs review cards
+      <sheet-title :eyebrow="`${user}/${repo}`" title="Cards to review" />
       <ul>
         <li v-for="card in cardNames" :key="card.id">
           {{ card.name }}

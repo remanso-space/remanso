@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { defineAsyncComponent, ref } from "vue"
 
+import SheetTitle from "@/components/SheetTitle.vue"
 import { useNotes } from "@/modules/note/hooks/useNotes"
 
 const devMode = ref(import.meta.env.DEV)
@@ -19,8 +20,9 @@ const { notes } = useNotes()
       :repo="repo"
       :with-content="false"
     >
-      <h3 class="subtitle is-3">History</h3>
-      There are {{ notes.length }} notes
+      <sheet-title :eyebrow="`${user}/${repo}`" title="History">
+        <p>{{ notes.length }} notes</p>
+      </sheet-title>
 
       <ul>
         <li v-for="note in notes" :key="note.sha ?? ''">
@@ -36,9 +38,5 @@ const { notes } = useNotes()
 .historic-notes {
   display: flex;
   flex: 1;
-
-  .subtitle {
-    text-align: center;
-  }
 }
 </style>

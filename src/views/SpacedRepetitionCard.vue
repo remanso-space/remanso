@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import FluxNote from "@/components/FluxNote.vue"
+import SheetTitle from "@/components/SheetTitle.vue"
 import FlipCardList from "@/modules/card/components/FlipCardList.vue"
 import { useSpacedRepetitionCards } from "@/modules/card/hooks/useSpacedRepetitionCards"
 
@@ -27,6 +28,7 @@ const {
       :repo="repo"
       :with-content="false"
     >
+      <sheet-title :eyebrow="`${user}/${repo}`" title="Cards" />
       <section v-if="isLoading">Loading…</section>
       <section v-else-if="cards.length" class="cards">
         <flip-card-list
@@ -45,7 +47,7 @@ const {
         </p>
       </section>
       <router-link :to="{ name: 'NeedReviewCards', params: { user, repo } }">
-        needs review cards
+        Cards to review
       </router-link>
     </flux-note>
   </div>

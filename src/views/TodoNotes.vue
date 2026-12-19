@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, Ref, ref, watch } from "vue"
 
+import SheetTitle from "@/components/SheetTitle.vue"
 import SkeletonLoader from "@/components/SkeletonLoader.vue"
 import TodoTxtItem from "@/components/TodoTxtItem.vue"
 import { useGitHubContent } from "@/hooks/useGitHubContent.hook"
@@ -313,7 +314,7 @@ const syncLabel = computed(() => {
       :parse-content="false"
       :with-content="false"
     >
-      <h3 class="subtitle">Todo</h3>
+      <sheet-title :eyebrow="`${user}/${repo}`" title="Todo" />
 
       <p
         v-if="pendingCount > 0 || syncState === 'syncing'"
@@ -552,10 +553,6 @@ const syncLabel = computed(() => {
 .todo-notes {
   display: flex;
   flex: 1;
-
-  .subtitle {
-    text-align: center;
-  }
 
   .todo-list {
     list-style: none;
