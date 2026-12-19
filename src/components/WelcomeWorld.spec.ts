@@ -39,6 +39,8 @@ vi.mock("@/hooks/useGitHubLogin.hook", () => ({
   useGitHubLogin: () => ({ username: ref("alice"), accessToken })
 }))
 
+import { recordQuoteTarget } from "@/modules/note/quote/quoteTargets"
+
 import WelcomeWorld from "./WelcomeWorld.vue"
 
 const FAILURE = "Couldn't load public notes. Check your connection."
@@ -115,5 +117,33 @@ describe("WelcomeWorld public notes", () => {
 
     expect(wrapper.findAll("button.retry")).toHaveLength(2)
     expect(wrapper.text().split(FAILURE)).toHaveLength(3)
+  })
+})
+
+describe("WelcomeWorld quote card", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise(() => {}))
+    )
+    accessToken.value = "token"
+    localStorage.clear()
+  })
+
+  it("offers to quote into the latest note quoted into", () => {
+    recordQuoteTarget({
+      user: "alice",
+      repo: "notes",
+      path: "fiches/Bullshit Jobs.md"
+    })
+
+    const card = factory().find(".quote-card")
+
+    expect(card.text()).toContain("Quote into Bullshit Jobs")
+    expect(card.text()).toContain("alice / notes")
+  })
+
+  it("stays hidden before any quote", () => {
+    expect(factory().find(".quote-card").exists()).toBe(false)
   })
 })

@@ -15,7 +15,9 @@ import { usePublicNoteList } from "@/hooks/usePublicNoteList.hook"
 import { toShortDid } from "@/modules/atproto/shortDid"
 import { useNeedReviewCards } from "@/modules/card/hooks/useNeedReviewCards"
 import { useLastVisitedRepos } from "@/modules/history/hooks/useLastVisitedRepos.hook"
+import { latestQuoteTarget } from "@/modules/note/quote/quoteTargets"
 import { useFavoriteRepos } from "@/modules/repo/hooks/useFavoriteRepos.hook"
+import { pathToNoteTitle } from "@/utils/noteTitle"
 import { slugify } from "@/utils/slugify"
 
 const { username, accessToken } = useGitHubLogin()
@@ -24,6 +26,7 @@ const { savedFavoriteRepos } = useFavoriteRepos()
 const { lastVisitedRepos } = useLastVisitedRepos()
 const { cardsToReview } = useNeedReviewCards()
 const router = useRouter()
+const quoteTarget = latestQuoteTarget()
 
 const isGitHubLoggedIn = computed(() => !!accessToken.value)
 const isAnyUserLoggedIn = computed(
@@ -185,6 +188,22 @@ onMounted(() => {
                   >Public notes</router-link
                 >
               </p>
+              <div v-if="quoteTarget" class="quote-card">
+                <div>
+                  <div class="due-t">
+                    Quote into {{ pathToNoteTitle(quoteTarget.path) }}
+                  </div>
+                  <div class="due-d mono">
+                    {{ quoteTarget.user }} / {{ quoteTarget.repo }}
+                  </div>
+                </div>
+                <router-link
+                  :to="{ name: 'Quote' }"
+                  class="hw-btn hw-btn-pink due-btn"
+                >
+                  Quote →
+                </router-link>
+              </div>
             </div>
             <div class="li-quick">
               <div class="li-quick-label mono">jump to a repo</div>
@@ -1667,6 +1686,19 @@ img {
 .due-d {
   font-size: 0.85rem;
   color: var(--hw-ink-soft);
+}
+
+.quote-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 28rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--hw-pink-wash);
+  border: 1px solid var(--hw-pink-wash-2);
+  border-radius: 6px;
 }
 
 .hw-btn.due-btn {
