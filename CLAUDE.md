@@ -118,8 +118,9 @@ then open the Quote app shortcut (manifest `shortcuts`), or share text to the
 PWA (`share_target`). Both land on `/quote` (`QuoteView`), which reads the
 clipboard, opens on the latest note quoted into (localStorage
 `remanso.quoteTargets`, repo and note changeable), and commits the quote
-directly through the contents API. In a note's edit mode, the toolbar's Quote
-button opens the same form (`QuoteForm`) in `QuoteSheet`. `insertQuote` places
+directly through the contents API; Home links to it once a note has been quoted
+into. On a note, the Quote button (next to Edit, and in the edit toolbar) opens
+the same form (`QuoteForm`) in `QuoteSheet`. `insertQuote` places
 the quote at the end of the chosen chapter, always before the references block
 (the last `---` followed by a Références/References line). The note picker
 (`fuzzyNoteSearch`) matches Paths accent-insensitively, words in any order.
