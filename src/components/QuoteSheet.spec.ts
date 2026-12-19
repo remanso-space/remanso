@@ -3,58 +3,16 @@ import { beforeAll, describe, expect, it, vi } from "vitest"
 
 import QuoteSheet from "./QuoteSheet.vue"
 
-const FICHE = [
-  "## Chapitre 1",
-  "",
-  "Un.",
-  "",
-  "## Chapitre 2",
-  "",
-  "Deux.",
-  "",
-  "---",
-  "",
-  "## Références",
-  ""
-].join("\n")
-
-const ANDROID =
-  "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/131 Mobile"
-const DESKTOP =
-  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
-
-const subject = async (
-  props: Partial<{
-    content: string
-    initialText: string
-    readClipboard: () => Promise<string>
-    userAgent: string
-  }> = {}
-) => {
-  const wrapper = mount(QuoteSheet, {
+const subject = (open: boolean) =>
+  mount(QuoteSheet, {
     attachTo: document.body,
     props: {
-      content: FICHE,
-      userAgent: DESKTOP,
-      readClipboard: vi.fn(async () => ""),
-      open: false,
-      "onUpdate:open": vi.fn(),
-      ...props
+      content: "## Chapitre 1\n\nUn.\n",
+      readClipboard: vi.fn(async () => "Le passage."),
+      open,
+      "onUpdate:open": vi.fn()
     }
   })
-  await wrapper.setProps({ open: true })
-  await flushPromises()
-  return wrapper
-}
-
-const becomeVisible = async () => {
-  Object.defineProperty(document, "visibilityState", {
-    value: "visible",
-    configurable: true
-  })
-  document.dispatchEvent(new Event("visibilitychange"))
-  await flushPromises()
-}
 
 describe("QuoteSheet", () => {
   beforeAll(() => {
@@ -69,117 +27,47 @@ describe("QuoteSheet", () => {
     }
   })
 
-  it("emits the formatted block with the chosen chapter", async () => {
-    const wrapper = await subject({ initialText: "Le passage." })
+  it("mounts the form only while open", async () => {
+    const wrapper = subject(false)
+    expect(wrapper.find("form.quote-form").exists()).toBe(false)
 
-    await wrapper.find("#quote-chapter").setValue(0)
-    await wrapper.find("#quote-page").setValue("42")
-    await wrapper.find("#quote-thought").setValue("Ma pensée.")
-    await wrapper.find("form.quote-sheet").trigger("submit")
+    await wrapper.setProps({ open: true })
+    await flushPromises()
 
-    expect(wrapper.emitted("add")?.[0]).toEqual([
-      {
-        block: "> Le passage.\n> — p. 42\n\nMa pensée.",
-        chapterIndex: 0
-      }
-    ])
-    wrapper.unmount()
-  })
-
-  it("defaults to the last chapter before the references block", async () => {
-    const wrapper = await subject({ initialText: "Le passage." })
-
-    await wrapper.find("form.quote-sheet").trigger("submit")
-
-    expect(wrapper.emitted("add")?.[0]).toEqual([
-      { block: "> Le passage.", chapterIndex: 1 }
-    ])
-    wrapper.unmount()
-  })
-
-  it("hides the chapter choice in a note without headings", async () => {
-    const wrapper = await subject({ content: "Just notes.\n" })
-
-    expect(wrapper.find("#quote-chapter").exists()).toBe(false)
-    wrapper.unmount()
-  })
-
-  it("disables Add while the passage is blank", async () => {
-    const wrapper = await subject({ initialText: "  " })
-    const add = wrapper.find('button[type="submit"].btn-primary')
-
-    expect(add.attributes("disabled")).toBeDefined()
-
-    await wrapper.find("form.quote-sheet").trigger("submit")
-    expect(wrapper.emitted("add")).toBeUndefined()
-    wrapper.unmount()
-  })
-
-  it("offers Scan with Lens on Android only", async () => {
-    const android = await subject({ userAgent: ANDROID })
-    const desktop = await subject({ userAgent: DESKTOP })
-
-    expect(android.find("a.lens").attributes("href")).toContain(
-      "package=com.google.ar.lens"
-    )
-    expect(desktop.find("a.lens").exists()).toBe(false)
-    android.unmount()
-    desktop.unmount()
-  })
-
-  it("fills an empty passage from the clipboard when the page comes back", async () => {
-    const readClipboard = vi.fn(async () => "  Copié depuis Lens.  ")
-    const wrapper = await subject({ readClipboard })
-
-    await becomeVisible()
-
-    expect(
-      (wrapper.find("#quote-text").element as HTMLTextAreaElement).value
-    ).toBe("Copié depuis Lens.")
-    wrapper.unmount()
-  })
-
-  it("leaves a typed passage alone when the page comes back", async () => {
-    const readClipboard = vi.fn(async () => "Autre chose.")
-    const wrapper = await subject({ readClipboard })
-    await wrapper.find("#quote-text").setValue("Tapé à la main.")
-
-    await becomeVisible()
-
-    expect(readClipboard).not.toHaveBeenCalled()
-    expect(
-      (wrapper.find("#quote-text").element as HTMLTextAreaElement).value
-    ).toBe("Tapé à la main.")
+    expect(wrapper.find("dialog").attributes("open")).toBeDefined()
+    expect(wrapper.find("form.quote-form").exists()).toBe(true)
     wrapper.unmount()
   })
 
   it("opens when mounted already open", async () => {
-    const wrapper = mount(QuoteSheet, {
-      attachTo: document.body,
-      props: {
-        content: FICHE,
-        initialText: "Depuis le partage.",
-        userAgent: DESKTOP,
-        open: true
-      }
-    })
+    const wrapper = subject(true)
     await flushPromises()
 
     expect(wrapper.find("dialog").attributes("open")).toBeDefined()
-    expect(
-      (wrapper.find("#quote-text").element as HTMLTextAreaElement).value
-    ).toBe("Depuis le partage.")
     wrapper.unmount()
   })
 
-  it("does not read the clipboard while closed", async () => {
-    const readClipboard = vi.fn(async () => "x")
-    const wrapper = await subject({ readClipboard })
-    await wrapper.setProps({ open: false })
+  it("passes the added quote on and closes", async () => {
+    const wrapper = subject(true)
+    await flushPromises()
 
-    await becomeVisible()
+    await wrapper.find("form.quote-form").trigger("submit")
 
-    expect(readClipboard).not.toHaveBeenCalled()
+    expect(wrapper.emitted("add")?.[0]?.[0]).toMatchObject({
+      block: "> Le passage.",
+      chapterIndex: 0
+    })
+    expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false])
+    wrapper.unmount()
+  })
+
+  it("closes on Cancel", async () => {
+    const wrapper = subject(true)
+    await flushPromises()
+
+    await wrapper.find("form.quote-form button.btn-ghost").trigger("click")
+
+    expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false])
     wrapper.unmount()
   })
 })

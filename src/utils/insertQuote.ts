@@ -3,6 +3,12 @@ import { insertBlockAt } from "@/utils/insertBlockAt"
 
 export type QuoteBlockInput = { text: string; page?: string; thought?: string }
 
+export type QuoteAdd = {
+  block: string
+  chapterIndex: number | null
+  passage: string
+}
+
 export type FicheChapter = { title: string; level: number; line: number }
 
 export const formatQuoteBlock = ({

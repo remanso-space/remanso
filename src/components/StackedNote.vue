@@ -23,7 +23,6 @@ import { useNoteOverlay } from "@/hooks/useNoteOverlay.hook"
 import { useRouteQueryStackedNotes } from "@/hooks/useRouteQueryStackedNotes.hook"
 import { useTitleNotes } from "@/hooks/useTitleNotes.hook"
 import { RECORDING_COLLECTION } from "@/modules/atproto/recording.types"
-import { useQuoteDraftStore } from "@/modules/note/quote/quoteDraft.store"
 import { recordQuoteTarget } from "@/modules/note/quote/quoteTargets"
 import { useUserRepoStore } from "@/modules/repo/store/userRepo.store"
 import { encodeUTF8ToBase64 } from "@/utils/decodeBase64ToUTF8"
@@ -33,7 +32,7 @@ import {
   isTikzPath
 } from "@/utils/fileLanguage"
 import { insertBlockAt } from "@/utils/insertBlockAt"
-import { insertQuote } from "@/utils/insertQuote"
+import { insertQuote, type QuoteAdd } from "@/utils/insertQuote"
 import {
   findCheckboxIndex,
   setCheckboxInMarkdown
@@ -233,31 +232,8 @@ const onYoutube = async () => {
 }
 
 const quoteSheetOpen = ref(false)
-const quoteInitialText = ref("")
 
-const readClipboardQuietly = async () => {
-  try {
-    return (await navigator.clipboard.readText()).trim()
-  } catch (error) {
-    console.warn(error)
-    return ""
-  }
-}
-
-const openQuoteSheet = (text: string) => {
-  quoteInitialText.value = text
-  quoteSheetOpen.value = true
-}
-
-const onQuote = async () => openQuoteSheet(await readClipboardQuietly())
-
-const onQuoteAdd = ({
-  block,
-  chapterIndex
-}: {
-  block: string
-  chapterIndex: number | null
-}) => {
+const onQuoteAdd = ({ block, chapterIndex }: QuoteAdd) => {
   if (!path.value) return
   rawContent.value = insertQuote(rawContent.value, block, chapterIndex)
   caretOffset.value = null
@@ -387,22 +363,6 @@ watch(
 )
 
 const { mode, toggleMode } = useEditionMode()
-
-const quoteDraftStore = useQuoteDraftStore()
-watch(
-  () =>
-    loadStatus.value === "ready" &&
-    canPush.value &&
-    isMarkdown.value &&
-    path.value,
-  (notePath) => {
-    if (!notePath) return
-    const draft = quoteDraftStore.take(user.value, repo.value, notePath)
-    if (!draft) return
-    if (mode.value === "read") toggleMode()
-    openQuoteSheet(draft.text)
-  }
-)
 
 /**
  * The recording attached to this note, if the file has been published and the
@@ -723,7 +683,7 @@ const onBadgeClick = async () => {
           @audio="onAudioPicked"
           @record="recorderOpen = true"
           @youtube="onYoutube"
-          @quote="onQuote"
+          @quote="quoteSheetOpen = true"
           @save="toggleMode"
         />
         <edit-note
@@ -767,7 +727,6 @@ const onBadgeClick = async () => {
       v-if="canPush && isMarkdown && mode === 'edit'"
       v-model:open="quoteSheetOpen"
       :content="rawContent"
-      :initial-text="quoteInitialText"
       @add="onQuoteAdd"
     />
     <note-conflict-modal

@@ -10,9 +10,13 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import("@/views/RepoList.vue")
   },
   {
+    path: "/quote",
+    name: "Quote",
+    component: () => import("@/views/QuoteView.vue")
+  },
+  {
     path: "/share",
-    name: "ShareQuote",
-    component: () => import("@/views/ShareQuote.vue")
+    redirect: (to) => ({ name: "Quote", query: to.query })
   },
   {
     path: "/:user/:repo",

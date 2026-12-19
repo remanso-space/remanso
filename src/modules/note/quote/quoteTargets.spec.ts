@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest"
 
-import { recentQuoteTargets, recordQuoteTarget } from "./quoteTargets"
+import {
+  latestQuoteTarget,
+  recentQuoteTargets,
+  recordQuoteTarget
+} from "./quoteTargets"
 
 const record = (path: string, repo = "notes") =>
   recordQuoteTarget({ user: "julien", repo, path })
@@ -54,5 +58,17 @@ describe("quoteTargets", () => {
       JSON.stringify([{ user: "julien" }, 3, null])
     )
     expect(recentQuoteTargets("julien", "notes")).toEqual([])
+  })
+  it("gives the latest Note quoted into across repos", () => {
+    expect(latestQuoteTarget()).toBeNull()
+
+    record("a.md")
+    record("b.md", "other")
+
+    expect(latestQuoteTarget()).toEqual({
+      user: "julien",
+      repo: "other",
+      path: "b.md"
+    })
   })
 })

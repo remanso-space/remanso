@@ -3,6 +3,8 @@ const MAX_PER_REPO = 10
 
 type QuoteTarget = { user: string; repo: string; path: string; at: string }
 
+export type QuoteTargetNote = Omit<QuoteTarget, "at">
+
 const isQuoteTarget = (value: unknown): value is QuoteTarget => {
   if (!value || typeof value !== "object") return false
   const { user, repo, path, at } = value as Record<string, unknown>
@@ -23,15 +25,7 @@ const readTargets = (): QuoteTarget[] => {
 const sameRepo = (target: QuoteTarget, user: string, repo: string) =>
   target.user === user && target.repo === repo
 
-export const recordQuoteTarget = ({
-  user,
-  repo,
-  path
-}: {
-  user: string
-  repo: string
-  path: string
-}) => {
+export const recordQuoteTarget = ({ user, repo, path }: QuoteTargetNote) => {
   const others = readTargets().filter(
     (t) => !(sameRepo(t, user, repo) && t.path === path)
   )
@@ -53,3 +47,10 @@ export const recentQuoteTargets = (user: string, repo: string): string[] =>
   readTargets()
     .filter((t) => sameRepo(t, user, repo))
     .map((t) => t.path)
+
+export const latestQuoteTarget = (): QuoteTargetNote | null => {
+  const latest = readTargets()[0]
+  return latest
+    ? { user: latest.user, repo: latest.repo, path: latest.path }
+    : null
+}
