@@ -248,8 +248,18 @@ a.title-stacked-note-link {
   font-size: 1em;
 }
 
-.input:focus {
+.input:focus,
+.select:focus {
   outline-style: none;
+}
+
+/*
+  DaisyUI 5 opts selects into `appearance: base-select`, whose label ignores the
+  end padding and runs a long option under the chevron. The classic appearance
+  ellipsizes it before the chevron and keeps the phone's native picker.
+*/
+select.select {
+  appearance: none;
 }
 
 @media print {
