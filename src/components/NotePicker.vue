@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, useTemplateRef, watch } from "vue"
 
 import { searchNotes } from "@/utils/fuzzyNoteSearch"
-import { filenameToNoteTitle } from "@/utils/noteTitle"
+import { pathToNoteTitle } from "@/utils/noteTitle"
 
 const props = defineProps<{ paths: string[]; recent: string[] }>()
 
@@ -24,10 +24,6 @@ watch(results, () => {
   highlighted.value = 0
 })
 
-const title = (path: string) =>
-  filenameToNoteTitle(
-    path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "")
-  )
 const folder = (path: string) =>
   path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : ""
 
@@ -72,7 +68,7 @@ onMounted(() => input.value?.focus())
         inputmode="search"
         autocomplete="off"
         aria-label="Search a note"
-        placeholder="Book title"
+        placeholder="Note title"
         aria-controls="note-picker-results"
         @keydown.down.prevent="move(1)"
         @keydown.up.prevent="move(-1)"
@@ -93,7 +89,7 @@ onMounted(() => input.value?.focus())
           @click="emit('pick', path)"
           @mouseenter="highlighted = i"
         >
-          <span class="title">{{ title(path) }}</span>
+          <span class="title">{{ pathToNoteTitle(path) }}</span>
           <span v-if="folder(path)" class="folder">{{ folder(path) }}</span>
         </button>
       </li>

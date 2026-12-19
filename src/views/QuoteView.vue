@@ -14,7 +14,7 @@ import {
 } from "@/modules/note/quote/quoteTargets"
 import { useUserRepoStore } from "@/modules/repo/store/userRepo.store"
 import { insertQuote, type QuoteAdd } from "@/utils/insertQuote"
-import { filenameToNoteTitle } from "@/utils/noteTitle"
+import { pathToNoteTitle } from "@/utils/noteTitle"
 import { confirmMessage, errorMessage } from "@/utils/notif"
 
 type Repo = { user: string; repo: string }
@@ -36,10 +36,6 @@ const sharedText = computed(() => {
 })
 
 const repoKey = (r: Repo) => `${r.user}/${r.repo}`
-const noteTitle = (path: string) =>
-  filenameToNoteTitle(
-    path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "")
-  )
 
 const target = ref<QuoteTargetNote | null>(latestQuoteTarget())
 const choosing = ref(target.value === null)
@@ -168,7 +164,7 @@ const save = async ({ block, chapterIndex, passage }: QuoteAdd) => {
       return
     }
     recordQuoteTarget(t)
-    const title = noteTitle(t.path)
+    const title = pathToNoteTitle(t.path)
     confirmMessage(`✅ Quote added to ${title}`)
     added.value = { title, target: t, sha }
     lastPassage.value = passage
@@ -243,7 +239,7 @@ const openNote = () => {
             <span class="label">Into</span>
             <div class="target-row">
               <div class="target-name">
-                <strong>{{ noteTitle(target.path) }}</strong>
+                <strong>{{ pathToNoteTitle(target.path) }}</strong>
                 <span class="repo">{{ repoKey(target) }}</span>
               </div>
               <button
@@ -272,7 +268,7 @@ const openNote = () => {
               role="alert"
               class="hint"
             >
-              {{ noteTitle(target.path) }} is no longer in
+              {{ pathToNoteTitle(target.path) }} is no longer in
               {{ repoKey(target) }}. Pick another note.
             </p>
             <label class="label" for="quote-view-repo">Repository</label>
@@ -308,7 +304,7 @@ const openNote = () => {
               class="btn btn-sm btn-ghost self-start"
               @click="choosing = false"
             >
-              Keep {{ noteTitle(target.path) }}
+              Keep {{ pathToNoteTitle(target.path) }}
             </button>
           </template>
         </div>
@@ -353,15 +349,18 @@ const openNote = () => {
 .target {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  margin: 0.25rem 0;
+  gap: 0.375rem;
 }
 
+/* A citation strip: where the passage lands, recessed like a source line. */
 .target-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  padding: 0.5rem 0.375rem 0.5rem 0.875rem;
+  border-radius: var(--radius-box);
+  background-color: var(--color-base-200);
 }
 
 .target-name {
