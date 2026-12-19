@@ -24,9 +24,18 @@ export function useFollowingNoteList(
     isLoading.value = true
     error.value = null
 
-    const body: { dids: string[]; limit: number; cursor?: string } = {
+    // Publication order, as on /pub's All tab (see usePublicNoteList).
+    const body: {
+      dids: string[]
+      limit: number
+      sort: "publishedAt"
+      order: "desc"
+      cursor?: string
+    } = {
       dids: [...dids.value],
-      limit: 20
+      limit: 20,
+      sort: "publishedAt",
+      order: "desc"
     }
 
     if (cursor.value) {

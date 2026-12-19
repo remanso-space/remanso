@@ -73,4 +73,22 @@ describe("usePublicNoteList", () => {
     expect(list.hasLoaded.value).toBe(true)
     expect(list.error.value).toBeNull()
   })
+
+  it("lists by publication date and pages on with the cursor it was given", async () => {
+    fetchMock.mockResolvedValueOnce(
+      okResponse({ notes: [note], cursor: "2026-08-07T00:00:00.000Z|r" })
+    )
+    fetchMock.mockResolvedValueOnce(okResponse({ notes: [] }))
+    const list = usePublicNoteList()
+
+    await list.onLoadMore()
+    await list.onLoadMore()
+
+    const [first, second] = fetchMock.mock.calls.map(([url]) => new URL(url))
+    expect(first.pathname).toBe("/notes")
+    expect(first.searchParams.get("sort")).toBe("publishedAt")
+    expect(first.searchParams.get("order")).toBe("desc")
+    expect(second.searchParams.get("cursor")).toBe("2026-08-07T00:00:00.000Z|r")
+    expect(second.searchParams.get("sort")).toBe("publishedAt")
+  })
 })

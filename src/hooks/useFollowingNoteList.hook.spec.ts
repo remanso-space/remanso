@@ -76,4 +76,22 @@ describe("useFollowingNoteList", () => {
     expect(list.hasLoaded.value).toBe(true)
     expect(list.error.value).toBeNull()
   })
+
+  it("asks for the feed in publication order", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ notes: [] })
+    } as Response)
+    const list = setup()
+
+    await list.onLoadMore()
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body)
+    expect(body).toMatchObject({
+      dids: ["did:plc:a"],
+      sort: "publishedAt",
+      order: "desc"
+    })
+  })
 })
