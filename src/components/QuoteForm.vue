@@ -152,7 +152,7 @@ const add = () => {
     </div>
 
     <div class="field">
-      <label class="label" :for="`${id}-thought`">Your thought</label>
+      <label class="label" :for="`${id}-thought`">Your note</label>
       <textarea
         :id="`${id}-thought`"
         ref="thoughtField"
@@ -160,7 +160,7 @@ const add = () => {
         name="thought"
         class="thought"
         rows="3"
-        placeholder="What it makes you think of"
+        placeholder="Optional"
       ></textarea>
     </div>
 
