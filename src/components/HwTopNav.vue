@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useResizeObserver } from "@vueuse/core"
+import { useTemplateRef } from "vue"
+
 import UserPill from "@/components/UserPill.vue"
 
 /**
@@ -7,13 +10,25 @@ import UserPill from "@/components/UserPill.vue"
  * every page carries. Styling lives in `src/styles/hw.css` under `.hw-page`,
  * which is what lets slotted links pick up `.navlink` too.
  */
+const nav = useTemplateRef<HTMLElement>("nav")
+
+// Sticky content below the bar (the public list's month headings) offsets by
+// its real height, which changes with the profile pill and the breakpoint.
+useResizeObserver(nav, () => {
+  const el = nav.value
+  el?.closest<HTMLElement>(".hw-page")?.style.setProperty(
+    "--hw-topnav-height",
+    `${el.offsetHeight}px`
+  )
+})
+
 const openProfile = () => {
   ;(document.getElementById("profile_modal") as HTMLDialogElement)?.showModal()
 }
 </script>
 
 <template>
-  <nav class="topnav">
+  <nav ref="nav" class="topnav">
     <div class="topnav-left">
       <router-link :to="{ name: 'Home' }" class="brand">
         <img

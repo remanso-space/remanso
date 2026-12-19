@@ -40,7 +40,7 @@
   --hw-leaf: #6b8e4e;
   --hw-serif: "Libertinus Serif", "Iowan Old Style", "Palatino", serif;
   --hw-mono: "Courier Prime", "IBM Plex Mono", ui-monospace, monospace;
-  /* The 38px profile pill plus the bar's padding; month headings stick under it. */
+  /* Until HwTopNav measures itself: what sticks below the bar offsets by it. */
   --hw-topnav-height: 4.875rem;
 
   font-family: var(--hw-serif);
@@ -136,8 +136,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-sizing: border-box;
-  min-height: var(--hw-topnav-height);
   padding: 1.25rem 2rem;
   border-bottom: 1px solid var(--hw-rule);
   background: var(--hw-paper);
@@ -247,10 +245,6 @@
 }
 
 @media (max-width: 640px) {
-  .hw-page {
-    --hw-topnav-height: 4.375rem;
-  }
-
   .hw-page .topnav {
     padding: 1rem 1.25rem;
   }
