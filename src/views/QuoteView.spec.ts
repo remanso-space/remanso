@@ -35,6 +35,12 @@ vi.mock("@/modules/history/hooks/useLastVisitedRepos.hook", async () => {
   }
 })
 
+vi.mock("@/components/HwTopNav.vue", () => ({
+  default: { template: "<nav><slot /></nav>" }
+}))
+vi.mock("@/components/ProfileModal.vue", () => ({
+  default: { template: "<div />" }
+}))
 vi.mock("@/hooks/useGitHubContent.hook", () => ({
   useGitHubContent: () => github
 }))

@@ -92,7 +92,7 @@ const rows = computed<Row[]>(() => {
 
 <template>
   <ul
-    class="list rounded-box shadow-sm"
+    class="list rounded-box bg-base-100 shadow-sm"
     :class="{ grouped: groupByMonth }"
     v-infinite-scroll="[onLoadMore, { canLoadMore: () => canLoadMore }]"
   >
@@ -211,7 +211,8 @@ li.list-row {
 .month-heading {
   list-style: none;
   position: sticky;
-  top: 0;
+  /* Below the hw top bar, which is sticky in the same scroller. */
+  top: var(--hw-topnav-height, 0);
   z-index: 1;
   padding: 1.5rem 1rem 0.5rem;
   background: var(--color-base-100);

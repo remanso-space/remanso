@@ -2,6 +2,7 @@
 import { computed, reactive, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
 
+import HwPage from "@/components/HwPage.vue"
 import NotePicker from "@/components/NotePicker.vue"
 import QuoteForm from "@/components/QuoteForm.vue"
 import { useGitHubContent } from "@/hooks/useGitHubContent.hook"
@@ -186,32 +187,7 @@ const openNote = () => {
 </script>
 
 <template>
-  <main class="quote-view">
-    <h1 class="heading">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="icon icon-tabler icon-tabler-quote"
-        width="26"
-        height="26"
-        viewBox="0 0 24 24"
-        stroke-width="1.5"
-        stroke="currentColor"
-        fill="none"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-        <path
-          d="M10 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5"
-        />
-        <path
-          d="M19 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5"
-        />
-      </svg>
-      Quote
-    </h1>
-
+  <hw-page eyebrow="From what you read" title="Quote" width="text">
     <div v-if="added" role="status" class="added">
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -327,32 +303,10 @@ const openNote = () => {
         </div>
       </template>
     </quote-form>
-  </main>
+  </hw-page>
 </template>
 
 <style scoped lang="scss">
-.quote-view {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  width: min(100%, 40rem);
-  margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
-}
-
-.heading {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  font-size: 1.5rem;
-  line-height: 1.2;
-
-  svg {
-    color: var(--link-accent);
-  }
-}
-
 /* Same rule as the passage, in the success colour: the quote has landed. */
 .added {
   display: flex;

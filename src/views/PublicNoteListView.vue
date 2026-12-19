@@ -4,11 +4,9 @@ import { computed } from "vue"
 import { useAtprotoLogin } from "vue-atproto-login"
 import { useRoute, useRouter } from "vue-router"
 
-import HomeButton from "@/components/HomeButton.vue"
+import HwPage from "@/components/HwPage.vue"
 import NoteByline from "@/components/NoteByline.vue"
-import ProfileModal from "@/components/ProfileModal.vue"
 import PublicNoteList from "@/components/PublicNoteList.vue"
-import UserPill from "@/components/UserPill.vue"
 import { useFollowingNoteList } from "@/hooks/useFollowingNoteList.hook"
 import { useFollows } from "@/hooks/useFollows.hook"
 import { usePublicNoteList } from "@/hooks/usePublicNoteList.hook"
@@ -69,40 +67,32 @@ const retryList = () =>
   tab.value === "following" && followsError.value
     ? reloadFollows()
     : current.value.retry()
-
-const openProfile = () => {
-  ;(document.getElementById("profile_modal") as HTMLDialogElement)?.showModal()
-}
 </script>
 
 <template>
-  <main class="public-note-list-view">
-    <header class="header">
-      <home-button />
-      <user-pill @click="openProfile" />
-    </header>
-
-    <div class="intro">
-      <h1>Public notes</h1>
-      <div
-        v-if="isLoggedIn"
-        role="tablist"
-        aria-label="Whose notes"
-        class="tabs tabs-border"
+  <hw-page
+    class="public-note-list-view"
+    eyebrow="Published with Remanso"
+    title="Public notes"
+  >
+    <div
+      v-if="isLoggedIn"
+      role="tablist"
+      aria-label="Whose notes"
+      class="tabs tabs-border"
+    >
+      <button
+        v-for="option in TABS"
+        :key="option.value"
+        type="button"
+        role="tab"
+        class="tab"
+        :class="{ 'tab-active': tab === option.value }"
+        :aria-selected="tab === option.value"
+        @click="tab = option.value"
       >
-        <button
-          v-for="option in TABS"
-          :key="option.value"
-          type="button"
-          role="tab"
-          class="tab"
-          :class="{ 'tab-active': tab === option.value }"
-          :aria-selected="tab === option.value"
-          @click="tab = option.value"
-        >
-          {{ option.label }}
-        </button>
-      </div>
+        {{ option.label }}
+      </button>
     </div>
 
     <PublicNoteList
@@ -148,61 +138,26 @@ const openProfile = () => {
           : "Nobody you follow has published yet."
       }}
     </p>
-
-    <profile-modal />
-  </main>
+  </hw-page>
 </template>
 
 <style scoped lang="scss">
 .public-note-list-view {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding-left: 1rem;
-  padding-right: 1rem;
-
-  .header {
-    margin-top: 0.5rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .list-state {
-    width: 100%;
-    max-width: 42rem;
-    margin-inline: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    padding: 2rem 0;
-    text-align: center;
-  }
-
-  .intro {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    width: 100%;
-    max-width: 42rem;
-    margin: 1rem auto 1.5rem;
-  }
-
-  h1 {
-    margin: 0;
-    line-height: 1.15;
+  .tabs {
+    align-self: flex-start;
   }
 
   .tab {
     min-height: 2.75rem;
   }
 
-  @media screen and (min-width: 769px) {
-    overflow-y: auto;
+  .list-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 2rem 0;
+    text-align: center;
   }
 }
 </style>

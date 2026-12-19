@@ -22,11 +22,8 @@ const followsState = {
 vi.mock("@/hooks/useFollows.hook", () => ({
   useFollows: () => followsState
 }))
-vi.mock("@/components/HomeButton.vue", () => ({
-  default: { template: "<button />" }
-}))
-vi.mock("@/components/UserPill.vue", () => ({
-  default: { template: "<div />" }
+vi.mock("@/components/HwTopNav.vue", () => ({
+  default: { template: "<nav><slot /></nav>" }
 }))
 vi.mock("@/components/ProfileModal.vue", () => ({
   default: { template: "<div />" }

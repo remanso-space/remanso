@@ -20,6 +20,13 @@
     oklch(from var(--color-accent) 50% c h),
     oklch(from var(--color-accent) 72% c h)
   );
+  /* The brand pink as ink: the same light-dark() pinning as --link-accent,
+     measured ≥ 5.4:1 on base-100 and base-200 in both Remanso themes. The
+     raw #e36598 stays a fill; it reads at 3.8:1 as small text on paper. */
+  --brand-ink: light-dark(
+    oklch(from #e36598 50% c h),
+    oklch(from #e36598 75% c h)
+  );
   --background-color: #ffffff;
   --note-width: 500px;
   /* oklab, not oklch: Chromium can resolve the oklch mix of two near-neutrals
@@ -246,6 +253,30 @@ a.title-stacked-note-link {
 .table,
 .table :where(thead, tfoot) {
   font-size: 1em;
+}
+
+/*
+  The page header every page shares, on the hw shell and on a note sheet: a
+  mono eyebrow saying where you are, then the serif title.
+*/
+.eyebrow {
+  margin: 0;
+  font-family: "Courier Prime", ui-monospace, monospace;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--brand-ink);
+  overflow-wrap: anywhere;
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--heading-font-family);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
 }
 
 .input:focus,

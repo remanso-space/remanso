@@ -12,8 +12,11 @@ vi.mock("@/modules/atproto/getAuthorStats", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getAuthorStats: vi.fn(async () => null)
 }))
-vi.mock("@/components/HomeButton.vue", () => ({
-  default: { template: "<button />" }
+vi.mock("@/components/HwTopNav.vue", () => ({
+  default: { template: "<nav><slot /></nav>" }
+}))
+vi.mock("@/components/ProfileModal.vue", () => ({
+  default: { template: "<div />" }
 }))
 vi.mock("@/components/FollowAuthorFeeds.vue", () => ({
   default: { template: "<div />" }

@@ -3,7 +3,7 @@ import { computedAsync, useTitle } from "@vueuse/core"
 import { computed, ref, watch } from "vue"
 
 import FollowAuthorFeeds from "@/components/FollowAuthorFeeds.vue"
-import HomeButton from "@/components/HomeButton.vue"
+import HwPage from "@/components/HwPage.vue"
 import PublicNoteList from "@/components/PublicNoteList.vue"
 import SkeletonLoader from "@/components/SkeletonLoader.vue"
 import { usePublicNoteList } from "@/hooks/usePublicNoteList.hook"
@@ -79,10 +79,7 @@ useTitle(() =>
 </script>
 
 <template>
-  <main class="public-note-list-view">
-    <div class="header">
-      <home-button />
-    </div>
+  <hw-page class="public-note-list-view">
     <header class="masthead" :class="{ 'has-banner': showBanner }">
       <img
         v-if="showBanner"
@@ -110,7 +107,7 @@ useTitle(() =>
         >
           {{ initial }}
         </span>
-        <h1>{{ displayName }}</h1>
+        <h1 class="page-title">{{ displayName }}</h1>
         <p v-if="handle && displayName !== handle" class="masthead-handle">
           @{{ handle }}
         </p>
@@ -156,31 +153,11 @@ useTitle(() =>
     <p v-else-if="hasLoaded && notes.length === 0" class="list-state">
       No published notes yet.
     </p>
-  </main>
+  </hw-page>
 </template>
 
 <style scoped lang="scss">
 .public-note-list-view {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding-left: 1rem;
-  padding-right: 1rem;
-
-  .header {
-    margin-top: 1rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .skeleton-list,
-  .list-state {
-    width: 100%;
-    max-width: 42rem;
-    margin-inline: auto;
-  }
-
   .list-state {
     display: flex;
     flex-direction: column;
@@ -201,7 +178,7 @@ useTitle(() =>
     gap: 0.5rem;
     width: 100%;
     max-width: 42rem;
-    margin: 0 auto 2rem;
+    margin: 0 auto;
     text-align: center;
   }
 
@@ -228,14 +205,12 @@ useTitle(() =>
   .masthead-initial {
     display: grid;
     place-items: center;
-    background: var(--color-base-200);
-    color: var(--color-base-content);
+    background: var(--hw-pink-wash);
+    color: var(--hw-ink);
     font-size: 2.25rem;
   }
 
   h1 {
-    margin: 0;
-    line-height: 1.15;
     overflow-wrap: anywhere;
   }
 
