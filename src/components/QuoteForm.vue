@@ -189,8 +189,16 @@ const add = () => {
 .quote-form {
   --quote-rule: 3px;
   --quote-inset: 1rem;
-  --quote-ink-soft: color-mix(in oklab, var(--color-base-content) 75%, transparent);
-  --quote-surface: color-mix(in oklab, var(--color-base-content) 3%, transparent);
+  --quote-ink-soft: color-mix(
+    in oklab,
+    var(--color-base-content) 75%,
+    transparent
+  );
+  --quote-surface: color-mix(
+    in oklab,
+    var(--color-base-content) 3%,
+    transparent
+  );
   --quote-surface-active: color-mix(
     in oklab,
     var(--color-base-content) 7%,
