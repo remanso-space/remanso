@@ -368,7 +368,7 @@ onMounted(() => {
       <section class="hero-ed">
         <div class="hero-ed-inner">
           <div class="hero-ed-left">
-            <div class="eyebrow mono">a quiet place for your notes</div>
+            <div class="eyebrow mono">markdown notes, linked</div>
             <h1 class="display">
               Remanso is where your<br />
               <em>scattered thinking</em><br />
@@ -376,9 +376,9 @@ onMounted(() => {
             </h1>
             <p class="lede">
               Point it at any markdown: a GitHub repo of your own, or public
-              notes from the open ATProto network. Remanso turns it into a
-              stackable notebook with backlinks where your thinking finally runs
-              clear.
+              notes from the open ATProto network. Remanso opens it as a
+              notebook where linked notes stack side by side and every note
+              lists the ones that link to it.
             </p>
             <div class="hero-ed-paths">
               <!-- CTA 01: GitHub repo -->
@@ -402,8 +402,8 @@ onMounted(() => {
                   <div>
                     <div class="hep-t">From the open network</div>
                     <div class="hep-d">
-                      Live notes published via ATProto. No account needed — tap
-                      one and read.
+                      Notes people publish through ATProto. You can read them
+                      without an account.
                     </div>
                   </div>
                 </div>
@@ -487,14 +487,13 @@ onMounted(() => {
       <!-- Manifesto -->
       <section class="manifesto" id="about">
         <div class="manifesto-inner">
-          <div class="section-label mono">§ 01 — what is remanso</div>
+          <div class="section-label mono">§ 01 what is remanso</div>
           <p class="drop-cap manifesto-p">
             <em>Remanso</em> is a Portuguese word for the still pool that forms
-            where a river slows. The current still moves through — but for a
-            moment, it is calm enough to see the bottom. This is what notes
-            should feel like. A Remanso takes your markdown files and lays them
-            out as a linked notebook you can read, follow, and add to. No
-            lock-in. Your notes stay in Git.
+            where a river slows. The water keeps moving, but slowly enough that
+            you can see the bottom. Remanso takes your markdown files and lays
+            them out as a linked notebook you can read and add to. The files
+            stay in your Git repo, so you can leave whenever you like.
           </p>
           <div class="feature-row">
             <div class="feat">
@@ -517,9 +516,8 @@ onMounted(() => {
               </span>
               <h4>Stacked notes</h4>
               <p>
-                Click a link and the next note slides in beside the current one.
-                Your train of thought stays visible — never lose where you came
-                from.
+                Click a link and the next note slides in beside the current one,
+                so the note you came from stays on screen.
               </p>
             </div>
             <div class="feat">
@@ -582,7 +580,7 @@ onMounted(() => {
       <!-- Demo notes -->
       <section class="demo" id="getting-started">
         <div class="demo-inner">
-          <div class="section-label mono">§ 02 — a note, in full</div>
+          <div class="section-label mono">§ 02 a note, in full</div>
           <h2 class="h2">
             This is what a note looks like.<br />
             <span class="h2-quiet italic">
@@ -676,13 +674,13 @@ onMounted(() => {
                   <p>
                     A <em>slip-box</em> of atomic notes wired together by links
                     instead of filed away in folders. Niklas Luhmann kept ninety
-                    thousand of them in a wooden cabinet and wrote with them,
-                    not just about them.
+                    thousand of them in a wooden cabinet and drafted his books
+                    from them.
                   </p>
                   <p>
-                    Each <em>Zettel</em> earns its keep by being linked to. Open
-                    one, follow a thread, end up somewhere you didn't plan to
-                    go.
+                    A <em>Zettel</em> is worth keeping when other notes link to
+                    it. Follow those links and you often land on a note you had
+                    forgotten writing.
                   </p>
                 </div>
                 <div class="note-backlinks">
@@ -700,7 +698,7 @@ onMounted(() => {
       <!-- Zettelkasten primer -->
       <section class="zk" id="zk">
         <div class="zk-inner">
-          <div class="section-label mono">§ 03 — zettelkasten, in a minute</div>
+          <div class="section-label mono">§ 03 zettelkasten, in a minute</div>
           <ol class="zk-steps">
             <li>
               <span class="zk-n mono">01</span>
@@ -714,8 +712,8 @@ onMounted(() => {
               <div>
                 <h4>Link, don't nest.</h4>
                 <p>
-                  Folders calcify. Links compound. Every
-                  <code>[link](note.md)</code> becomes a door to a new idea.
+                  A note can only sit in one folder, but any number of notes can
+                  link to it with <code>[link](note.md)</code>.
                 </p>
               </div>
             </li>
@@ -724,8 +722,8 @@ onMounted(() => {
               <div>
                 <h4>Let the web emerge.</h4>
                 <p>
-                  Don't plan the structure. Write, link, re-read. Structure
-                  emerges from what you return to.
+                  Skip planning a structure up front. The notes you keep coming
+                  back to and linking to become the structure.
                 </p>
               </div>
             </li>
@@ -747,7 +745,7 @@ onMounted(() => {
           />
           <div>
             <div class="footer-title">Remanso</div>
-            <div class="footer-sub mono">a quiet pool for your notes</div>
+            <div class="footer-sub mono">markdown notes with backlinks</div>
           </div>
         </div>
         <div class="footer-cols">
