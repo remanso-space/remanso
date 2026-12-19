@@ -23,6 +23,7 @@ import { useNoteOverlay } from "@/hooks/useNoteOverlay.hook"
 import { useRouteQueryStackedNotes } from "@/hooks/useRouteQueryStackedNotes.hook"
 import { useTitleNotes } from "@/hooks/useTitleNotes.hook"
 import { RECORDING_COLLECTION } from "@/modules/atproto/recording.types"
+import { recordQuoteTarget } from "@/modules/note/quote/quoteTargets"
 import { useUserRepoStore } from "@/modules/repo/store/userRepo.store"
 import { encodeUTF8ToBase64 } from "@/utils/decodeBase64ToUTF8"
 import {
@@ -31,6 +32,7 @@ import {
   isTikzPath
 } from "@/utils/fileLanguage"
 import { insertBlockAt } from "@/utils/insertBlockAt"
+import { insertQuote } from "@/utils/insertQuote"
 import {
   findCheckboxIndex,
   setCheckboxInMarkdown
@@ -68,6 +70,10 @@ const AudioRecorderModal = defineAsyncComponent(
 
 const NoteEditToolbar = defineAsyncComponent(
   () => import("@/components/NoteEditToolbar.vue")
+)
+
+const QuoteSheet = defineAsyncComponent(
+  () => import("@/components/QuoteSheet.vue")
 )
 
 const props = defineProps<{
@@ -223,6 +229,44 @@ const onYoutube = async () => {
       ? `@[youtube](${videoId})\n\n- ${caption}`
       : `@[youtube](${videoId})`
   )
+}
+
+const quoteSheetOpen = ref(false)
+const quoteInitialText = ref("")
+
+// Unlike YouTube, a refused or empty clipboard is no error here: the sheet
+// opens empty and the passage can be typed or fetched with Lens.
+const readClipboardQuietly = async () => {
+  try {
+    return (await navigator.clipboard.readText()).trim()
+  } catch (error) {
+    console.warn(error)
+    return ""
+  }
+}
+
+const openQuoteSheet = (text: string) => {
+  quoteInitialText.value = text
+  quoteSheetOpen.value = true
+}
+
+const onQuote = async () => openQuoteSheet(await readClipboardQuietly())
+
+// Add saves at once: a quote left in an unsaved buffer is the capture step that
+// never gets finished.
+const onQuoteAdd = ({
+  block,
+  chapterIndex
+}: {
+  block: string
+  chapterIndex: number | null
+}) => {
+  if (!path.value) return
+  rawContent.value = insertQuote(rawContent.value, block, chapterIndex)
+  caretOffset.value = null
+  editKey.value++
+  recordQuoteTarget({ user: user.value, repo: repo.value, path: path.value })
+  if (mode.value === "edit") toggleMode()
 }
 
 const { did: atprotoDid, isLoggedIn: isATProtoLoggedIn } = useAtprotoLogin()
@@ -666,6 +710,7 @@ const onBadgeClick = async () => {
           @audio="onAudioPicked"
           @record="recorderOpen = true"
           @youtube="onYoutube"
+          @quote="onQuote"
           @save="toggleMode"
         />
         <edit-note
@@ -704,6 +749,13 @@ const onBadgeClick = async () => {
       v-model:open="recorderOpen"
       :busy="isUploading"
       @attach="onRecordingAttached"
+    />
+    <quote-sheet
+      v-if="canPush && isMarkdown && mode === 'edit'"
+      v-model:open="quoteSheetOpen"
+      :content="rawContent"
+      :initial-text="quoteInitialText"
+      @add="onQuoteAdd"
     />
     <note-conflict-modal
       v-model:open="conflictOpen"

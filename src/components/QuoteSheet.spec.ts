@@ -153,6 +153,25 @@ describe("QuoteSheet", () => {
     wrapper.unmount()
   })
 
+  it("opens when mounted already open", async () => {
+    const wrapper = mount(QuoteSheet, {
+      attachTo: document.body,
+      props: {
+        content: FICHE,
+        initialText: "Depuis le partage.",
+        userAgent: DESKTOP,
+        open: true
+      }
+    })
+    await flushPromises()
+
+    expect(wrapper.find("dialog").attributes("open")).toBeDefined()
+    expect(
+      (wrapper.find("#quote-text").element as HTMLTextAreaElement).value
+    ).toBe("Depuis le partage.")
+    wrapper.unmount()
+  })
+
   it("does not read the clipboard while closed", async () => {
     const readClipboard = vi.fn(async () => "x")
     const wrapper = await subject({ readClipboard })

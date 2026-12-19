@@ -8,6 +8,7 @@ const emit = defineEmits<{
   audio: [file: File]
   record: []
   youtube: []
+  quote: []
   save: []
 }>()
 
@@ -94,6 +95,36 @@ const pick = (event: Event, emitFile: (file: File) => void) => {
           <path d="M10 9l5 3l-5 3z" />
         </svg>
         <span class="label">YouTube</span>
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-sm btn-ghost"
+        title="Quote a passage from the clipboard"
+        :disabled="busy"
+        @click="emit('quote')"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="icon icon-tabler icon-tabler-quote"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+          <path
+            d="M10 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5"
+          />
+          <path
+            d="M19 11h-4a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h3a1 1 0 0 1 1 1v6c0 2.667 -1.333 4.333 -4 5"
+          />
+        </svg>
+        <span class="label">Quote</span>
       </button>
 
       <template v-if="canAttachAudio">

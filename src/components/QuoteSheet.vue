@@ -60,7 +60,7 @@ const reset = () => {
   chapterIndex.value = placement.value.defaultChapter
 }
 
-watch(open, async (isOpen) => {
+const syncDialog = async (isOpen: boolean) => {
   const el = dialog.value
   if (!el) return
   if (isOpen && !el.open) {
@@ -71,7 +71,9 @@ watch(open, async (isOpen) => {
   } else if (!isOpen && el.open) {
     el.close()
   }
-})
+}
+
+watch(open, syncDialog)
 
 const fillFromClipboard = async () => {
   if (!open.value || quote.value.trim()) return
@@ -84,9 +86,11 @@ const fillFromClipboard = async () => {
   }
 }
 
-onMounted(() =>
+onMounted(() => {
   document.addEventListener("visibilitychange", fillFromClipboard)
-)
+  // Lazy-loaded: the sheet can be asked open before it has mounted.
+  void syncDialog(open.value)
+})
 onUnmounted(() =>
   document.removeEventListener("visibilitychange", fillFromClipboard)
 )
