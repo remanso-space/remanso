@@ -113,15 +113,16 @@ answer wins. Without push rights the state stays local.
 
 ### Reading quotes
 
-A passage read with Google Lens reaches a fiche de lecture two ways: copied,
-then the edit toolbar's Quote button reads the clipboard; or shared to the PWA,
-whose `share_target` opens `/share` to pick a repo and a note. Both open
-`QuoteSheet`, and Add inserts and saves at once. `insertQuote` places the quote
-at the end of the chosen chapter, always before the references block (the last
-`---` followed by a Références/References line). The note picker
-(`fuzzyNoteSearch`) matches Paths accent-insensitively, words in any order, and
-lists the notes recently quoted into (localStorage `remanso.quoteTargets`)
-when the query is empty.
+Google Lens reads the page; Remanso only receives text. Copy a passage in Lens,
+then open the Quote app shortcut (manifest `shortcuts`), or share text to the
+PWA (`share_target`). Both land on `/quote` (`QuoteView`), which reads the
+clipboard, opens on the latest note quoted into (localStorage
+`remanso.quoteTargets`, repo and note changeable), and commits the quote
+directly through the contents API. In a note's edit mode, the toolbar's Quote
+button opens the same form (`QuoteForm`) in `QuoteSheet`. `insertQuote` places
+the quote at the end of the chosen chapter, always before the references block
+(the last `---` followed by a Références/References line). The note picker
+(`fuzzyNoteSearch`) matches Paths accent-insensitively, words in any order.
 
 ### Pororoca
 
