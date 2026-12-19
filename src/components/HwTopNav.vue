@@ -2,12 +2,13 @@
 import { useResizeObserver } from "@vueuse/core"
 import { useTemplateRef } from "vue"
 
+import ThemeSwap from "@/components/ThemeSwap.vue"
 import UserPill from "@/components/UserPill.vue"
 
 /**
- * The paper-and-ink top bar shared by the home page and the repo list. Pages
- * put their own links in the default slot; they land to the left of the ones
- * every page carries. Styling lives in `src/styles/hw.css` under `.hw-page`,
+ * The paper-and-ink top bar of every page outside a repo. Pages put their own
+ * links in the default slot; they land to the left of the ones every page
+ * carries (public notes, the theme toggle, the profile). Styling lives in `src/styles/hw.css` under `.hw-page`,
  * which is what lets slotted links pick up `.navlink` too.
  */
 const nav = useTemplateRef<HTMLElement>("nav")
@@ -46,14 +47,7 @@ const openProfile = () => {
       <router-link :to="{ name: 'PublicNoteListView' }" class="navlink"
         >Public&nbsp;notes</router-link
       >
-      <router-link
-        :to="{
-          name: 'FluxNoteView',
-          params: { user: 'remanso-space', repo: 'getting-started' }
-        }"
-        class="navlink"
-        >Getting&nbsp;started</router-link
-      >
+      <ThemeSwap />
       <UserPill @click="openProfile" />
     </div>
   </nav>

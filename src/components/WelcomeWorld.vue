@@ -9,7 +9,6 @@ import FavoritesSyncNotice from "@/components/FavoritesSyncNotice.vue"
 import GhRepoForm from "@/components/GhRepoForm.vue"
 import HwTopNav from "@/components/HwTopNav.vue"
 import ProfileModal from "@/components/ProfileModal.vue"
-import ThemeSwap from "@/components/ThemeSwap.vue"
 import { useGitHubLogin } from "@/hooks/useGitHubLogin.hook"
 import { usePublicNoteList } from "@/hooks/usePublicNoteList.hook"
 import { toShortDid } from "@/modules/atproto/shortDid"
@@ -148,6 +147,14 @@ onMounted(() => {
     <!-- ── Top Nav ─────────────────────────────────────────── -->
     <HwTopNav>
       <a href="#about" class="navlink">About</a>
+      <router-link
+        :to="{
+          name: 'FluxNoteView',
+          params: { user: 'remanso-space', repo: 'getting-started' }
+        }"
+        class="navlink"
+        >Getting&nbsp;started</router-link
+      >
       <a :href="studioUrl" class="navlink"
         >Studio<svg
           class="navlink-ext"
@@ -783,7 +790,6 @@ onMounted(() => {
         </div>
       </div>
       <div class="footer-fine">
-        <theme-swap />
         <span>
           made with <span style="color: var(--hw-pink-deep)">♥</span> by
           <a
