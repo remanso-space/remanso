@@ -83,6 +83,7 @@ export default defineConfig(({ command }) => {
           "masked-icon.png",
           "maskable-icon-512x512.png",
           "monochromeicon.png",
+          "shortcut-quote-192.png",
           "assets/*.svg"
         ],
         manifest: {
@@ -91,8 +92,23 @@ export default defineConfig(({ command }) => {
           description: "Note taking & sharing app",
           background_color: "#ffa4c0",
           theme_color: "#ffa4c0",
+          shortcuts: [
+            {
+              name: "Quote a passage",
+              short_name: "Quote",
+              description: "Quote the copied passage into your latest note",
+              url: "/quote",
+              icons: [
+                {
+                  src: "shortcut-quote-192.png",
+                  sizes: "192x192",
+                  type: "image/png"
+                }
+              ]
+            }
+          ],
           share_target: {
-            action: "/share",
+            action: "/quote",
             method: "GET",
             params: { title: "title", text: "text", url: "url" }
           },
