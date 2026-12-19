@@ -91,8 +91,6 @@ export default defineConfig(({ command }) => {
           description: "Note taking & sharing app",
           background_color: "#ffa4c0",
           theme_color: "#ffa4c0",
-          // Text selected in Google Lens (or anywhere) shared to Remanso lands
-          // on /share, which picks the note to quote it into.
           share_target: {
             action: "/share",
             method: "GET",

@@ -180,7 +180,7 @@ const add = () => {
           v-model="quote"
           class="textarea w-full passage"
           rows="5"
-          placeholder="Copy a passage from Google Lens, it lands here"
+          placeholder="Copied from Google Lens, or typed"
         ></textarea>
 
         <div class="where">
@@ -268,7 +268,6 @@ const add = () => {
   color: var(--link-accent);
 }
 
-// The passage is shown the way it will read in the note: a blockquote rule.
 .passage {
   border-left: 3px solid var(--link-accent);
   font-style: italic;

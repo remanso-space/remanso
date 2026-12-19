@@ -48,7 +48,7 @@ describe("NotePicker", () => {
 
     await wrapper.find("input").setValue("zzz")
 
-    expect(wrapper.text()).toContain("No note matches “zzz”")
+    expect(wrapper.text()).toContain('No note matches "zzz"')
   })
 
   it("picks the highlighted row on Enter, moved with the arrows", async () => {

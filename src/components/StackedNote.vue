@@ -235,8 +235,6 @@ const onYoutube = async () => {
 const quoteSheetOpen = ref(false)
 const quoteInitialText = ref("")
 
-// Unlike YouTube, a refused or empty clipboard is no error here: the sheet
-// opens empty and the passage can be typed or fetched with Lens.
 const readClipboardQuietly = async () => {
   try {
     return (await navigator.clipboard.readText()).trim()
@@ -253,8 +251,6 @@ const openQuoteSheet = (text: string) => {
 
 const onQuote = async () => openQuoteSheet(await readClipboardQuietly())
 
-// Add saves at once: a quote left in an unsaved buffer is the capture step that
-// never gets finished.
 const onQuoteAdd = ({
   block,
   chapterIndex
@@ -392,7 +388,6 @@ watch(
 
 const { mode, toggleMode } = useEditionMode()
 
-// A passage shared to /share waits in the draft store for its Note to open.
 const quoteDraftStore = useQuoteDraftStore()
 watch(
   () =>

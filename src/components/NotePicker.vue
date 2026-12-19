@@ -72,7 +72,7 @@ onMounted(() => input.value?.focus())
         inputmode="search"
         autocomplete="off"
         aria-label="Search a note"
-        placeholder="Book title, author…"
+        placeholder="Book title"
         aria-controls="note-picker-results"
         @keydown.down.prevent="move(1)"
         @keydown.up.prevent="move(-1)"
@@ -99,7 +99,7 @@ onMounted(() => input.value?.focus())
       </li>
     </ul>
     <p v-if="!showingRecent && !results.length" class="caption">
-      No note matches “{{ query.trim() }}”.
+      No note matches "{{ query.trim() }}".
     </p>
   </div>
 </template>

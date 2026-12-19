@@ -150,7 +150,6 @@ const pick = (path: string) => {
   line-height: 1.2;
 }
 
-// The passage reads the way it will in the note: a blockquote rule.
 .passage {
   margin: 0;
   padding: 0.25rem 0 0.25rem 1rem;
