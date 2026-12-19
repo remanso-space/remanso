@@ -60,7 +60,7 @@ describe("userRepo store — synchronous mutations", () => {
     expect(store.userSettings).toBeUndefined()
   })
 
-  it("resetFiles clears files and sets readme to null", () => {
+  it("resetFiles clears files and puts the readme back to loading", () => {
     const store = useUserRepoStore()
     store.files = [{ sha: "x", path: "a.md", type: "blob" }] as never
     store.readme = "<p>hi</p>"
@@ -68,7 +68,7 @@ describe("userRepo store — synchronous mutations", () => {
     store.resetFiles()
 
     expect(store.files).toEqual([])
-    expect(store.readme).toBeNull()
+    expect(store.readme).toBeUndefined()
   })
 
   it("addFile appends a new file with a unique sha", () => {
@@ -249,6 +249,27 @@ describe("userRepo store — setUserRepo", () => {
     await flushAsync()
 
     expect(store.files.map((f) => f.sha)).toEqual(["a"])
+  })
+
+  it("shows the readme as loading, not missing, until it is fetched", async () => {
+    let resolveReadme: (readme: string) => void = () => {}
+    vi.mocked(getMainReadme).mockReturnValue(
+      new Promise((resolve) => (resolveReadme = resolve))
+    )
+
+    const store = useUserRepoStore()
+    store.readme = null
+    const loading = store.setUserRepo("alice", "notes")
+
+    expect(store.readme).toBeUndefined()
+
+    await loading
+    await flushAsync()
+    expect(store.readme).toBeUndefined()
+
+    resolveReadme("<p>hi</p>")
+    await flushAsync()
+    expect(store.readme).toBe("<p>hi</p>")
   })
 
   it("sets readme from getMainReadme on success", async () => {

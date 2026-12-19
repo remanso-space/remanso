@@ -101,6 +101,9 @@ export const useUserRepoStore = defineStore("USER_REPO_STATE", {
       const requestId = ++this._requestId
       this.user = user
       this.repo = repo
+      // undefined is "still loading"; null is "no readme", which FluxNote shows
+      // as a repo that is not accessible.
+      this.readme = undefined
       this.loadError = null
       this.canPush = false
       this.filesLoaded = false
@@ -300,7 +303,9 @@ export const useUserRepoStore = defineStore("USER_REPO_STATE", {
       this.files = []
       this.filesLoaded = false
       this.filesError = null
-      this.readme = null
+      // FluxNote resets on unmount, after the next view has already called
+      // setUserRepo: leave the readme loading rather than missing.
+      this.readme = undefined
       this.canPush = false
     },
     setFontFamily(fontFamily: string) {
