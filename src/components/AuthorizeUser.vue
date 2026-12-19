@@ -36,6 +36,6 @@ onBeforeMount(async () => {
 
 <template>
   <div class="authorize-user">
-    <div v-if="hasError">An error occured when sign in...</div>
+    <div v-if="hasError">GitHub sign-in failed. Please try again.</div>
   </div>
 </template>
