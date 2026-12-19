@@ -111,6 +111,18 @@ root, committed through the GitHub contents API, so a session started on one
 device continues on another. Conflicts resolve per card on `updatedAt`, last
 answer wins. Without push rights the state stays local.
 
+### Reading quotes
+
+A passage read with Google Lens reaches a fiche de lecture two ways: copied,
+then the edit toolbar's Quote button reads the clipboard; or shared to the PWA
+(`share_target` → `/share`, where a repo and a note are picked). Both open
+`QuoteSheet`, and Add inserts and saves at once. `insertQuote` places the quote
+at the end of the chosen chapter, always before the references block (the last
+`---` followed by a Références/References line). The note picker
+(`fuzzyNoteSearch`) matches Paths accent-insensitively, words in any order, and
+lists the notes recently quoted into (localStorage `remanso.quoteTargets`)
+when the query is empty.
+
 ### Pororoca
 
 Remanso connects to Pororoca (the podcast and article reader that keeps its
