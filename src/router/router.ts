@@ -10,6 +10,11 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import("@/views/RepoList.vue")
   },
   {
+    path: "/share",
+    name: "ShareQuote",
+    component: () => import("@/views/ShareQuote.vue")
+  },
+  {
     path: "/:user/:repo",
     name: "FluxNoteView",
     props: true,

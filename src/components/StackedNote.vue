@@ -23,6 +23,7 @@ import { useNoteOverlay } from "@/hooks/useNoteOverlay.hook"
 import { useRouteQueryStackedNotes } from "@/hooks/useRouteQueryStackedNotes.hook"
 import { useTitleNotes } from "@/hooks/useTitleNotes.hook"
 import { RECORDING_COLLECTION } from "@/modules/atproto/recording.types"
+import { useQuoteDraftStore } from "@/modules/note/quote/quoteDraft.store"
 import { recordQuoteTarget } from "@/modules/note/quote/quoteTargets"
 import { useUserRepoStore } from "@/modules/repo/store/userRepo.store"
 import { encodeUTF8ToBase64 } from "@/utils/decodeBase64ToUTF8"
@@ -390,6 +391,23 @@ watch(
 )
 
 const { mode, toggleMode } = useEditionMode()
+
+// A passage shared to /share waits in the draft store for its Note to open.
+const quoteDraftStore = useQuoteDraftStore()
+watch(
+  () =>
+    loadStatus.value === "ready" &&
+    canPush.value &&
+    isMarkdown.value &&
+    path.value,
+  (notePath) => {
+    if (!notePath) return
+    const draft = quoteDraftStore.take(user.value, repo.value, notePath)
+    if (!draft) return
+    if (mode.value === "read") toggleMode()
+    openQuoteSheet(draft.text)
+  }
+)
 
 /**
  * The recording attached to this note, if the file has been published and the
