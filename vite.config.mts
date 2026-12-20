@@ -34,7 +34,9 @@ export default defineConfig(({ command }) => {
       }
     },
     test: {
-      environment: "jsdom",
+      // jsdom costs ~3s per file to set up: specs that touch the DOM opt in
+      // with a `// @vitest-environment jsdom` first line.
+      environment: "node",
       setupFiles: ["./src/test/setup.ts"],
       // Browser-mode specs live next to their unit specs but need a browser to
       // run, so they belong to vitest.browser.config.mts alone.
