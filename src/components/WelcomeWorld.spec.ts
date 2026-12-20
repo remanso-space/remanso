@@ -6,13 +6,19 @@ vi.mock("@/modules/atproto/getAuthor", () => ({
   getAuthors: vi.fn(async () => new Map())
 }))
 vi.mock("vue-router", () => ({
-  useRouter: () => ({ push: vi.fn() })
+  useRouter: () => ({ push })
 }))
 vi.mock("vue-atproto-login", () => ({
-  useAtprotoLogin: () => ({ isLoggedIn: ref(false), handle: ref("") })
+  useAtprotoLogin: () => ({ isLoggedIn: atprotoLoggedIn, handle: ref("") })
 }))
 vi.mock("@/modules/repo/hooks/useFavoriteRepos.hook", () => ({
-  useFavoriteRepos: () => ({ savedFavoriteRepos: ref([]) })
+  useFavoriteRepos: () => ({ savedFavoriteRepos: favorites })
+}))
+vi.mock("@/components/FavoritesSyncNotice.vue", () => ({
+  default: { template: "<div />" }
+}))
+vi.mock("@/components/SignInGithub.vue", () => ({
+  default: { template: "<a class='sign-in-github' />" }
 }))
 vi.mock("@/modules/history/hooks/useLastVisitedRepos.hook", () => ({
   useLastVisitedRepos: () => ({ lastVisitedRepos: ref([]) })
@@ -33,10 +39,14 @@ vi.mock("@/components/ThemeSwap.vue", () => ({
   default: { template: "<div><slot /></div>" }
 }))
 
-// Read lazily by the mock below, once this module has run.
+// Read lazily by the mocks, once this module has run.
 const accessToken = ref("")
+const username = ref("alice")
+const push = vi.fn()
+const atprotoLoggedIn = ref(false)
+const favorites = ref<{ _id: string; name: string }[]>([])
 vi.mock("@/hooks/useGitHubLogin.hook", () => ({
-  useGitHubLogin: () => ({ username: ref("alice"), accessToken })
+  useGitHubLogin: () => ({ username, accessToken })
 }))
 
 import { recordQuoteTarget } from "@/modules/note/quote/quoteTargets"
@@ -145,5 +155,42 @@ describe("WelcomeWorld quote card", () => {
 
   it("stays hidden before any quote", () => {
     expect(factory().find(".quote-card").exists()).toBe(false)
+  })
+})
+
+describe("WelcomeWorld favorite repos", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise(() => {}))
+    )
+    push.mockReset()
+    atprotoLoggedIn.value = true
+    favorites.value = [{ _id: "favoriteRepo-1", name: "notes" }]
+  })
+
+  it("opens a favorite under the GitHub login", async () => {
+    username.value = "alice"
+    accessToken.value = "token"
+    const wrapper = factory()
+
+    await wrapper.find(".repo-tile").trigger("click")
+
+    expect(push).toHaveBeenCalledWith({
+      name: "FluxNoteView",
+      params: { user: "alice", repo: "notes" }
+    })
+    expect(wrapper.find(".github-needed").exists()).toBe(false)
+  })
+
+  it("asks for GitHub instead of opening a synced favorite with no owner", async () => {
+    username.value = ""
+    accessToken.value = ""
+    const wrapper = factory()
+
+    await wrapper.find(".repo-tile").trigger("click")
+
+    expect(push).not.toHaveBeenCalled()
+    expect(wrapper.find(".github-needed .sign-in-github").exists()).toBe(true)
   })
 })

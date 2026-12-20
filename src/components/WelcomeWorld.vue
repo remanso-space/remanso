@@ -9,6 +9,7 @@ import FavoritesSyncNotice from "@/components/FavoritesSyncNotice.vue"
 import GhRepoForm from "@/components/GhRepoForm.vue"
 import HwTopNav from "@/components/HwTopNav.vue"
 import ProfileModal from "@/components/ProfileModal.vue"
+import SignInGithub from "@/components/SignInGithub.vue"
 import { useGitHubLogin } from "@/hooks/useGitHubLogin.hook"
 import { usePublicNoteList } from "@/hooks/usePublicNoteList.hook"
 import { toShortDid } from "@/modules/atproto/shortDid"
@@ -48,8 +49,16 @@ const tileStyle = (seed: string) => {
   return { backgroundColor: bg, color: fontColorContrast(bg) }
 }
 
-const openRepo = (user: string, repo: string) => {
-  router.push({ name: "FluxNoteView", params: { user, repo } })
+// Favorites sync through ATProto, but their owner is the GitHub login: on a new
+// device signed in with ATProto only, it is unknown until GitHub is connected.
+const repoOwner = computed(() => username.value || "")
+
+const openRepo = (repo: string) => {
+  if (!repoOwner.value) return
+  router.push({
+    name: "FluxNoteView",
+    params: { user: repoOwner.value, repo }
+  })
 }
 
 const greeting = computed(() => {
@@ -92,7 +101,10 @@ const toggleZettel = () => {
 
 const reviewRepo = computed(() => savedFavoriteRepos.value[0] ?? null)
 const showReviewCard = computed(
-  () => cardsToReview.value.length > 0 && reviewRepo.value !== null
+  () =>
+    cardsToReview.value.length > 0 &&
+    reviewRepo.value !== null &&
+    !!repoOwner.value
 )
 
 const {
@@ -228,6 +240,14 @@ onMounted(() => {
               </div>
               <FavoritesSyncNotice />
               <div
+                v-if="savedFavoriteRepos.length && !repoOwner"
+                class="github-needed"
+                role="status"
+              >
+                <p>Connect GitHub to open your repos on this device.</p>
+                <SignInGithub />
+              </div>
+              <div
                 v-if="savedFavoriteRepos.length"
                 class="favs-grid"
                 :class="{ 'single-col': savedFavoriteRepos.length === 1 }"
@@ -243,7 +263,8 @@ onMounted(() => {
                   }"
                   :style="tileStyle(`${repo.name}-${username}`)"
                   href="#"
-                  @click.prevent="openRepo(String(username), repo.name)"
+                  :aria-disabled="!repoOwner || undefined"
+                  @click.prevent="openRepo(repo.name)"
                 >
                   <div class="tile-top">
                     <span class="tile-owner mono">{{ username }}/</span>
@@ -310,7 +331,7 @@ onMounted(() => {
                     :to="{
                       name: 'NeedReviewCards',
                       params: {
-                        user: username,
+                        user: repoOwner,
                         repo: reviewRepo!.name
                       }
                     }"
@@ -1536,6 +1557,27 @@ img {
   &.single-col {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+.github-needed {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--link-accent);
+  border-radius: var(--radius-box, 0.5rem);
+
+  p {
+    margin: 0;
+    flex: 1 1 12rem;
+  }
+}
+
+.repo-tile[aria-disabled="true"] {
+  cursor: default;
+  pointer-events: none;
 }
 
 .repo-tile {
