@@ -40,7 +40,7 @@ const loadMore = async () => {
     const repoList = await octokit.request("GET /user/repos", {
       sort: "full_name",
       direction: "asc",
-      affiliation: "owner",
+      affiliation: "owner,collaborator,organization_member",
       per_page: PER_PAGE,
       page: nextPage
     })
@@ -49,6 +49,7 @@ const loadMore = async () => {
     const newItems = repoList.data.map((item) => ({
       id: `${item.id}`,
       name: item.name,
+      owner: item.owner.login,
       isPrivate: item.private ?? false
     }))
     repos.value = [...repos.value, ...newItems]

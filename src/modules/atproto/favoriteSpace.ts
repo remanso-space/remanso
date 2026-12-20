@@ -17,6 +17,7 @@ export const hasFavoritesScope = (scope: string): boolean =>
 export interface RemoteFavorite {
   repoId: string
   name: string
+  owner?: string
   isPrivate: boolean
   isFavorite: boolean
   updatedAt: string
@@ -79,7 +80,7 @@ const asRemoteFavorite = (
   value: unknown
 ): RemoteFavorite | null => {
   if (typeof value !== "object" || value === null) return null
-  const { name, isPrivate, isFavorite, updatedAt } = value as Record<
+  const { name, owner, isPrivate, isFavorite, updatedAt } = value as Record<
     string,
     unknown
   >
@@ -87,6 +88,7 @@ const asRemoteFavorite = (
   return {
     repoId: rkey,
     name,
+    ...(typeof owner === "string" && owner ? { owner } : {}),
     isPrivate: isPrivate === true,
     isFavorite: isFavorite === true,
     updatedAt
@@ -156,6 +158,7 @@ export const putRemoteFavorite = async (
         record: {
           $type: FAVORITE_REPO_COLLECTION,
           name: favorite.name,
+          ...(favorite.owner ? { owner: favorite.owner } : {}),
           isPrivate: favorite.isPrivate,
           isFavorite: favorite.isFavorite,
           updatedAt: favorite.updatedAt

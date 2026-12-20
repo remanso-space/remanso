@@ -3,6 +3,7 @@ import { useAtprotoLogin } from "vue-atproto-login"
 
 import { data, generateId } from "@/data/data"
 import { DataType } from "@/data/DataType.enum"
+import { useGitHubLogin } from "@/hooks/useGitHubLogin.hook"
 import {
   hasFavoritesScope,
   listRemoteFavorites,
@@ -33,6 +34,7 @@ const toRemote = (favorite: FavoriteRepo): RemoteFavorite | null => {
   return {
     repoId,
     name: favorite.name,
+    ...(favorite.owner ? { owner: favorite.owner } : {}),
     isPrivate: favorite.isPrivate,
     isFavorite: favorite.isFavorite,
     updatedAt: favorite.updatedAt ?? ""
@@ -43,6 +45,7 @@ const toLocal = (favorite: RemoteFavorite): FavoriteRepo => ({
   _id: generateId(DataType.FavoriteRepo, favorite.repoId),
   $type: DataType.FavoriteRepo,
   name: favorite.name,
+  ...(favorite.owner ? { owner: favorite.owner } : {}),
   isPrivate: favorite.isPrivate,
   isFavorite: favorite.isFavorite,
   updatedAt: favorite.updatedAt
@@ -55,7 +58,8 @@ let syncing: Promise<void> | null = null
 
 /** Two-way merge with the user's private ATProto space. Without the space scope it fails and favorites stay local. */
 const syncWithSpace = (
-  session: SpaceSession & { grantedScope: () => Promise<string> }
+  session: SpaceSession & { grantedScope: () => Promise<string> },
+  githubLogin: string
 ): Promise<void> => {
   syncing ??= (async () => {
     try {
@@ -78,6 +82,22 @@ const syncWithSpace = (
         await data.bulkUpdate(pulled.map(toLocal))
         await getFavorites()
       }
+
+      // Favorites starred before the owner was recorded all came from the user's
+      // own repos: record the GitHub login so devices without it can open them.
+      const ownerless = githubLogin
+        ? savedRepos.value
+            .filter((f) => !f.owner)
+            .map((f) => ({ ...f, owner: githubLogin }))
+        : []
+      if (ownerless.length) {
+        await data.bulkUpdate(ownerless)
+        for (const favorite of ownerless) {
+          const remote = toRemote(favorite)
+          if (remote?.updatedAt) await putRemoteFavorite(session, remote)
+        }
+        await getFavorites()
+      }
     } catch (e) {
       const granted = await session.grantedScope().catch(() => "unknown")
       console.warn(
@@ -93,6 +113,7 @@ const syncWithSpace = (
 
 export const useFavoriteRepos = () => {
   const { did, getSession } = useAtprotoLogin()
+  const { username } = useGitHubLogin()
 
   const currentSession = async () => {
     if (!did.value) return null
@@ -112,8 +133,9 @@ export const useFavoriteRepos = () => {
   const savedFavoriteRepos = computed(() => {
     const seen = new Map<string, FavoriteRepo>()
     for (const repo of savedRepos.value) {
-      if (repo.isFavorite && !seen.has(repo.name)) {
-        seen.set(repo.name, repo)
+      const key = `${repo.owner ?? ""}/${repo.name}`
+      if (repo.isFavorite && !seen.has(key)) {
+        seen.set(key, repo)
       }
     }
     return [...seen.values()]
@@ -124,14 +146,14 @@ export const useFavoriteRepos = () => {
   })
 
   watch(
-    did,
-    async (value) => {
+    [did, username],
+    async ([value, login]) => {
       if (!value) {
         needsSpaceSignIn.value = false
         return
       }
       const session = await currentSession()
-      if (session) await syncWithSpace(session)
+      if (session) await syncWithSpace(session, login ?? "")
     },
     { immediate: true }
   )
@@ -142,6 +164,7 @@ export const useFavoriteRepos = () => {
       $type: DataType.FavoriteRepo,
       isFavorite,
       name: repo.name,
+      ...(repo.owner ? { owner: repo.owner } : {}),
       isPrivate: repo.isPrivate,
       updatedAt: new Date().toISOString()
     }

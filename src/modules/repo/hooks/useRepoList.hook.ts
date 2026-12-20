@@ -7,6 +7,9 @@ import { RepoBase } from "@/modules/repo/interfaces/RepoBase"
 
 const FAVORITE_ID_PREFIX = `${DataType.FavoriteRepo}-`
 
+const repoKey = (repo: { owner?: string; name: string }) =>
+  `${repo.owner ?? ""}/${repo.name}`
+
 export const useRepoList = () => {
   const { savedFavoriteRepos, addFavorite, removeFavorite } = useFavoriteRepos()
   const { repos, canLoadMore, loadMore } = useRepos()
@@ -17,6 +20,7 @@ export const useRepoList = () => {
         ? fav._id.slice(FAVORITE_ID_PREFIX.length)
         : (fav._id ?? ""),
       name: fav.name,
+      owner: fav.owner,
       isPrivate: fav.isPrivate
     }))
   )
@@ -27,9 +31,9 @@ export const useRepoList = () => {
 
   const otherRepos = computed(() => {
     const starredIds = new Set(favoriteCheckboxes.value)
-    const starredNames = new Set(favoriteRepos.value.map((r) => r.name))
+    const starredNames = new Set(favoriteRepos.value.map(repoKey))
     return repos.value.filter(
-      (repo) => !starredIds.has(repo.id) && !starredNames.has(repo.name)
+      (repo) => !starredIds.has(repo.id) && !starredNames.has(repoKey(repo))
     )
   })
 

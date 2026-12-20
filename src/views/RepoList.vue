@@ -59,6 +59,8 @@ const tileStyle = (seed: string) => {
 }
 
 const isStarred = (repo: RepoBase) => favoriteCheckboxes.value.includes(repo.id)
+
+const ownerOf = (repo: RepoBase) => repo.owner || username.value || ""
 </script>
 
 <template>
@@ -166,14 +168,14 @@ const isStarred = (repo: RepoBase) => favoriteCheckboxes.value.includes(repo.id)
               v-for="repo in filteredFavoriteRepos"
               :key="repo.id"
               class="repo-tile"
-              :style="tileStyle(`${repo.name}-${username}`)"
+              :style="tileStyle(`${repo.name}-${ownerOf(repo)}`)"
               :to="{
                 name: 'FluxNoteView',
-                params: { user: username, repo: repo.name }
+                params: { user: ownerOf(repo), repo: repo.name }
               }"
             >
               <div class="tile-top">
-                <span class="tile-owner mono">{{ username }}/</span>
+                <span class="tile-owner mono">{{ ownerOf(repo) }}/</span>
                 <span class="tile-name">{{ repo.name }}</span>
               </div>
               <button
@@ -249,10 +251,14 @@ const isStarred = (repo: RepoBase) => favoriteCheckboxes.value.includes(repo.id)
                     class="rl-row-name"
                     :to="{
                       name: 'FluxNoteView',
-                      params: { user: username, repo: repo.name }
+                      params: { user: ownerOf(repo), repo: repo.name }
                     }"
                   >
-                    {{ repo.name }}
+                    <span
+                      v-if="repo.owner && repo.owner !== username"
+                      class="rl-row-owner mono"
+                      >{{ repo.owner }}/</span
+                    >{{ repo.name }}
                   </router-link>
                   <span
                     v-if="repo.isPrivate"
@@ -648,6 +654,11 @@ const isStarred = (repo: RepoBase) => favoriteCheckboxes.value.includes(repo.id)
   &.row-star--on {
     color: var(--hw-pink-deep);
   }
+}
+
+.rl-row-owner {
+  opacity: 0.6;
+  font-size: 0.85em;
 }
 
 .rl-row-name {

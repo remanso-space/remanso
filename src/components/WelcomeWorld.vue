@@ -49,17 +49,19 @@ const tileStyle = (seed: string) => {
   return { backgroundColor: bg, color: fontColorContrast(bg) }
 }
 
-// Favorites sync through ATProto, but their owner is the GitHub login: on a new
-// device signed in with ATProto only, it is unknown until GitHub is connected.
-const repoOwner = computed(() => username.value || "")
+// Favorites starred before the owner was recorded fall back to the GitHub login,
+// unknown on a device signed in with ATProto only until GitHub is connected.
+const ownerOf = (repo: { owner?: string }) => repo.owner || username.value || ""
 
-const openRepo = (repo: string) => {
-  if (!repoOwner.value) return
-  router.push({
-    name: "FluxNoteView",
-    params: { user: repoOwner.value, repo }
-  })
+const openRepo = (repo: { owner?: string; name: string }) => {
+  const user = ownerOf(repo)
+  if (!user) return
+  router.push({ name: "FluxNoteView", params: { user, repo: repo.name } })
 }
+
+const hasOwnerlessFavorite = computed(() =>
+  savedFavoriteRepos.value.some((repo) => !ownerOf(repo))
+)
 
 const greeting = computed(() => {
   const h = new Date().getHours()
@@ -104,7 +106,7 @@ const showReviewCard = computed(
   () =>
     cardsToReview.value.length > 0 &&
     reviewRepo.value !== null &&
-    !!repoOwner.value
+    !!ownerOf(reviewRepo.value)
 )
 
 const {
@@ -240,7 +242,7 @@ onMounted(() => {
               </div>
               <FavoritesSyncNotice />
               <div
-                v-if="savedFavoriteRepos.length && !repoOwner"
+                v-if="hasOwnerlessFavorite"
                 class="github-needed"
                 role="status"
               >
@@ -261,13 +263,13 @@ onMounted(() => {
                     'size-lg': i > 0 || savedFavoriteRepos.length === 1,
                     featured: i === 0 && savedFavoriteRepos.length > 1
                   }"
-                  :style="tileStyle(`${repo.name}-${username}`)"
+                  :style="tileStyle(`${repo.name}-${ownerOf(repo)}`)"
                   href="#"
-                  :aria-disabled="!repoOwner || undefined"
-                  @click.prevent="openRepo(repo.name)"
+                  :aria-disabled="!ownerOf(repo) || undefined"
+                  @click.prevent="openRepo(repo)"
                 >
                   <div class="tile-top">
-                    <span class="tile-owner mono">{{ username }}/</span>
+                    <span class="tile-owner mono">{{ ownerOf(repo) }}/</span>
                     <span class="tile-name">{{ repo.name }}</span>
                   </div>
                 </a>
@@ -331,7 +333,7 @@ onMounted(() => {
                     :to="{
                       name: 'NeedReviewCards',
                       params: {
-                        user: repoOwner,
+                        user: ownerOf(reviewRepo!),
                         repo: reviewRepo!.name
                       }
                     }"
