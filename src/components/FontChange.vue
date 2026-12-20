@@ -2,6 +2,7 @@
 import { computed } from "vue"
 
 import ThemeSwap from "@/components/ThemeSwap.vue"
+import { DEFAULT_FONT, DEFAULT_FONT_SIZE } from "@/constants/font"
 
 import { useUserRepoStore } from "../modules/repo/store/userRepo.store"
 
@@ -24,25 +25,28 @@ const fontFamilies = computed(
 )
 const sortedFontFamilies = computed(() => {
   const base = fontFamilies.value
-  const extras = [
-    store.userSettings?.chosenHeadingFont,
-    store.userSettings?.chosenBodyFont
-  ].filter((f): f is string => !!f && !base.includes(f))
-  return [...base, ...extras].sort((a, b) => a.localeCompare(b))
+  const extras = [headingFont.value, bodyFont.value].filter(
+    (f) => !base.includes(f)
+  )
+  return [...new Set([...base, ...extras])].sort((a, b) => a.localeCompare(b))
 })
-const fontSizes = Array.from({ length: 7 }, (_, i) => `${9 + i * 2}pt`)
 
-const headingFont = computed({
-  get: () => store.userSettings?.chosenHeadingFont,
-  set: (value) => store.setHeadingFont(value!)
-})
 const bodyFont = computed({
-  get: () => store.userSettings?.chosenBodyFont,
-  set: (value) => store.setBodyFont(value!)
+  get: () => store.userSettings?.chosenBodyFont || DEFAULT_FONT,
+  set: (value) => store.setBodyFont(value)
+})
+const headingFont = computed({
+  get: () => store.userSettings?.chosenHeadingFont || bodyFont.value,
+  set: (value) => store.setHeadingFont(value)
 })
 const fontSize = computed({
-  get: () => store.userSettings?.chosenFontSize,
-  set: (value) => store.setFontSize(value!)
+  get: () => store.userSettings?.chosenFontSize || DEFAULT_FONT_SIZE,
+  set: (value) => store.setFontSize(value)
+})
+const fontSizes = computed(() => {
+  const base = Array.from({ length: 7 }, (_, i) => `${9 + i * 2}pt`)
+  if (base.includes(fontSize.value)) return base
+  return [...base, fontSize.value].sort((a, b) => parseFloat(a) - parseFloat(b))
 })
 </script>
 

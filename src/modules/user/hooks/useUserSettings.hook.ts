@@ -1,11 +1,10 @@
 import { watchEffect } from "vue"
 
+import { DEFAULT_FONT_POLICY, DEFAULT_FONT_SIZE } from "@/constants/font"
 import { resetNoteWidthCache } from "@/constants/note-width"
 import { useUserRepoStore } from "@/modules/repo/store/userRepo.store"
 import { downloadFont } from "@/utils/downloadFont"
 
-const DEFAULT_FONT_POLICY = '"Libertinus Serif", serif'
-const DEFAULT_FONT_SIZE = "16px"
 const DEFAULT_NOTE_WIDTH = "500px"
 
 export const useUserSettings = () => {
