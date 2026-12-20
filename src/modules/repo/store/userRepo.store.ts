@@ -1,6 +1,7 @@
 import { defineStore } from "pinia"
 import { toRaw } from "vue"
 
+import { DEFAULT_FONT } from "@/constants/font"
 import { data, generateId } from "@/data/data"
 import { DataType } from "@/data/DataType.enum"
 import { RepoFile } from "@/modules/repo/interfaces/RepoFile"
@@ -337,10 +338,13 @@ export const useUserRepoStore = defineStore("USER_REPO_STATE", {
       this._persistLayout()
     },
     swapFonts() {
-      if (!this.userSettings) return
-      const { chosenHeadingFont, chosenBodyFont } = this.userSettings
-      this.userSettings.chosenHeadingFont = chosenBodyFont
-      this.userSettings.chosenBodyFont = chosenHeadingFont
+      if (!this.userSettings) {
+        this.userSettings = { $type: DataType.UserSettings }
+      }
+      const bodyFont = this.userSettings.chosenBodyFont || DEFAULT_FONT
+      const headingFont = this.userSettings.chosenHeadingFont || bodyFont
+      this.userSettings.chosenHeadingFont = bodyFont
+      this.userSettings.chosenBodyFont = headingFont
       this._persistLayout()
     }
   }

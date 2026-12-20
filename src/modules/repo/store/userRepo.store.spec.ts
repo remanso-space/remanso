@@ -165,6 +165,26 @@ describe("userRepo store — synchronous mutations", () => {
     expect(persisted.chosenHeadingFont).toBe("Inter")
     expect(persisted.chosenBodyFont).toBe("Lora")
   })
+
+  it("swapFonts swaps in the default body font when none is chosen", () => {
+    const store = useUserRepoStore()
+    store.setHeadingFont("Lora")
+
+    store.swapFonts()
+
+    expect(store.userSettings?.chosenHeadingFont).toBe("Libertinus Serif")
+    expect(store.userSettings?.chosenBodyFont).toBe("Lora")
+  })
+
+  it("swapFonts uses the body font as heading when no heading is chosen", () => {
+    const store = useUserRepoStore()
+    store.setBodyFont("Inter")
+
+    store.swapFonts()
+
+    expect(store.userSettings?.chosenHeadingFont).toBe("Inter")
+    expect(store.userSettings?.chosenBodyFont).toBe("Inter")
+  })
 })
 
 describe("userRepo store — setUserRepo", () => {
