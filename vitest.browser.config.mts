@@ -49,6 +49,12 @@ export default defineConfig({
   define: {
     "import.meta.env.VITEST_CI": JSON.stringify(Boolean(process.env.CI))
   },
+  // The data worker imports these only once a spec reaches PouchDB, so a cold
+  // cache (CI) discovers them mid-run, re-optimizes and reloads the page,
+  // which fails whichever spec is importing at that moment.
+  optimizeDeps: {
+    include: ["pouchdb-browser", "pouchdb-adapter-indexeddb"]
+  },
   test: {
     include: ["src/**/*.browser.spec.ts"],
     setupFiles: ["./src/test/browser.setup.ts"],
