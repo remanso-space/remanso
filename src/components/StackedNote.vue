@@ -396,7 +396,7 @@ useMarkdownPostRender(content, () => `.note-${sha.value}`, {
   macroplan: true,
   mermaid: () => rawContent.value.includes("```mermaid"),
   shiki: () => isMarkdown.value && rawContent.value.includes("```"),
-  images: () => path.value,
+  repoMedia: () => path.value,
   // displayedContent lands after `content` for non-markdown files (code files
   // await Shiki), so the diagram/highlight pass needs it as a trigger too.
   triggers: [mode, displayedContent]

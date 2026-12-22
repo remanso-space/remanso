@@ -29,7 +29,7 @@ const unquote = (value: string): string =>
     ? value.slice(1, -1)
     : value
 
-// Relative paths stay: useImages rewrites them to the repo blob after render.
+// Relative paths stay: useRepoMedia rewrites them to the repo blob after render.
 const isSafeSrc = (src: string): boolean =>
   SCHEME.test(src) ? SAFE_SCHEME.test(src) : src.length > 0
 

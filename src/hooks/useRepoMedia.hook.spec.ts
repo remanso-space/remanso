@@ -22,13 +22,14 @@ vi.mock("@/data/data", () => ({
   generateId: (type: string, id: string) => `${type}-${id}`
 }))
 
-import { useImages } from "./useImages.hook"
+import { useRepoMedia } from "./useRepoMedia.hook"
 
 const ALL_FILES = [
   { path: "README.md", sha: "readme-sha" },
   { path: "notes/note.md", sha: "note-sha" },
   { path: "docs/assets/typo.svg", sha: "svg-sha" },
-  { path: "notes/cat.png", sha: "png-sha" }
+  { path: "notes/cat.png", sha: "png-sha" },
+  { path: "recettes/poulet.m4a", sha: "m4a-sha" }
 ]
 
 const mount = (html: string) => {
@@ -39,7 +40,7 @@ const run = (notePath: string | null, content = "rendered") => {
   const trigger = ref(content)
   const scope = effectScope()
   scope.run(() =>
-    useImages(
+    useRepoMedia(
       () => ".note-display",
       () => notePath,
       trigger
@@ -58,7 +59,7 @@ const settle = async () => {
 const srcOf = (index = 0) =>
   document.querySelectorAll("img")[index]?.getAttribute("src")
 
-describe("useImages", () => {
+describe("useRepoMedia", () => {
   beforeEach(() => {
     store.files = [...ALL_FILES]
     getCachedFileContent.mockReset()
@@ -139,6 +140,18 @@ describe("useImages", () => {
     await settle()
 
     expect(srcOf()).toBe("data:image/svg+xml;charset=utf-8;base64,QkFTRTY0")
+  })
+
+  // A private repo's audio is only reachable through the API, like its images.
+  it("inlines a repo audio file with its audio mime type", async () => {
+    mount('<audio src="poulet.m4a" controls></audio>')
+
+    run("recettes/note.md")
+    await settle()
+
+    expect(document.querySelector("audio")?.getAttribute("src")).toBe(
+      "data:audio/mp4;charset=utf-8;base64,QkFTRTY0"
+    )
   })
 
   it("re-runs when the rendered content changes", async () => {

@@ -1,8 +1,8 @@
 import { nextTick, type Ref, toValue, watch } from "vue"
 
 import { runTikzEmbeds } from "@/hooks/runTikzEmbeds"
-import { useImages } from "@/hooks/useImages.hook"
 import { runMermaid, runTikz, useShiki } from "@/hooks/useMarkdown.hook"
+import { useRepoMedia } from "@/hooks/useRepoMedia.hook"
 import { mountNoteRecording } from "@/modules/atproto/mountNoteRecording"
 import { runRecordings } from "@/modules/atproto/runRecordings"
 import { runInstruments } from "@/modules/instruments/runInstruments"
@@ -22,10 +22,10 @@ interface MarkdownPostRenderOptions {
   mermaid?: () => boolean
   shiki?: () => boolean
   /**
-   * The path the note's images are relative to, for views whose repo files are
+   * The path the note's images, audio and video are relative to, for views whose repo files are
    * reachable. Returns null when they can't be resolved against a repo tree.
    */
-  images?: () => string | null | undefined
+  repoMedia?: () => string | null | undefined
   /**
    * The at-uri of the recording attached to this note, for views whose title
    * is part of the rendered markdown rather than a field of its own. Returns
@@ -43,10 +43,10 @@ export const useMarkdownPostRender = (
 ) => {
   const sources = [contentRef, ...(options.triggers ?? [])]
 
-  // Outside the render watcher: the repo tree images resolve against can land
-  // after the note does, and useImages watches for it on its own.
-  if (options.images) {
-    useImages(scopeSelector, options.images, contentRef)
+  // Outside the render watcher: the repo tree media resolve against can land
+  // after the note does, and useRepoMedia watches for it on its own.
+  if (options.repoMedia) {
+    useRepoMedia(scopeSelector, options.repoMedia, contentRef)
   }
 
   watch(

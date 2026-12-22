@@ -3,17 +3,17 @@ import { nextTick, type Ref, watch } from "vue"
 import { useFile } from "@/hooks/useFile.hook"
 import { resolvePath } from "@/modules/repo/services/resolvePath"
 import { useUserRepoStore } from "@/modules/repo/store/userRepo.store"
-import { toImageDataUrl } from "@/utils/imageDataUrl"
+import { toMediaDataUrl } from "@/utils/mediaDataUrl"
 
 /**
- * Rewrites the images of a rendered note to inline data URLs, so a repo-relative
+ * Rewrites the images, audio and video of a rendered note to inline data URLs, so a repo-relative
  * `src` resolves against the repo tree instead of the app's own origin.
  *
  * `notePath` is the path the sources are relative to, and re-runs on the file
  * list because the tree can land after the note is on screen — the README of a
  * repo renders from its own request, before `getFiles` resolves.
  */
-export const useImages = (
+export const useRepoMedia = (
   scope: () => string,
   notePath: () => string | null | undefined,
   trigger: Ref<unknown>
@@ -29,26 +29,28 @@ export const useImages = (
 
       await nextTick()
 
-      const images = document.querySelectorAll(`${scope()} img`)
+      const elements = document.querySelectorAll(
+        `${scope()} img, ${scope()} audio, ${scope()} video`
+      )
 
-      images.forEach(async (image) => {
-        const src = image.getAttribute("src")
+      elements.forEach(async (element) => {
+        const src = element.getAttribute("src")
         // `.tikz` embeds are diagrams, not images — runTikzEmbeds swaps them
         // for a rendered block.
         if (!src || src.startsWith("data:") || src.endsWith(".tikz")) {
           return
         }
 
-        const imageFilePath = resolvePath(filePath, src)
+        const mediaFilePath = resolvePath(filePath, src)
 
-        const imageFile = store.files.find(
-          (file) => file.path === imageFilePath
+        const mediaFile = store.files.find(
+          (file) => file.path === mediaFilePath
         )
 
-        if (!imageFile?.sha) {
+        if (!mediaFile?.sha) {
           return
         }
-        const { getCachedFileContent } = useFile(imageFile.sha, false)
+        const { getCachedFileContent } = useFile(mediaFile.sha, false)
 
         const fileContent = await getCachedFileContent()
 
@@ -56,7 +58,7 @@ export const useImages = (
           return
         }
 
-        image.setAttribute("src", toImageDataUrl(imageFilePath, fileContent))
+        element.setAttribute("src", toMediaDataUrl(mediaFilePath, fileContent))
       })
     },
     { immediate: true }
