@@ -17,7 +17,7 @@ export interface Publication {
 
 interface WritableSession {
   did: string
-  fetchHandler: (path: string, init?: RequestInit) => Promise<Response>
+  fetchHandler: (path: `/${string}`, init?: RequestInit) => Promise<Response>
 }
 
 const asText = (value: unknown): string | undefined =>

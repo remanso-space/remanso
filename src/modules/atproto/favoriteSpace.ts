@@ -25,7 +25,7 @@ export interface RemoteFavorite {
 
 export interface SpaceSession {
   did: string
-  fetchHandler: (path: string, init?: RequestInit) => Promise<Response>
+  fetchHandler: (path: `/${string}`, init?: RequestInit) => Promise<Response>
 }
 
 export class SpaceError extends Error {
@@ -47,7 +47,7 @@ const call = async (
   init?: { query?: Record<string, string>; body?: unknown }
 ): Promise<unknown> => {
   const params = new URLSearchParams(init?.query)
-  const path = `/xrpc/${method}${params.size ? `?${params}` : ""}`
+  const path: `/${string}` = `/xrpc/${method}${params.size ? `?${params}` : ""}`
   const response = await session.fetchHandler(
     path,
     init?.body === undefined
