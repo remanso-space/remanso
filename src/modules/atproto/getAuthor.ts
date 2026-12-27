@@ -1,5 +1,5 @@
 import { createFetch, createSchema } from "@better-fetch/fetch"
-import { type } from "arktype"
+import * as v from "valibot"
 
 // `did` comes back from Slingshot on every lookup; optional only because
 // callers and tests build Authors by hand from a DID they already hold.
@@ -10,14 +10,14 @@ const correspondanceCache = new Map<string, Author>()
 const schema = createSchema(
   {
     "/xrpc/blue.microcosm.identity.resolveMiniDoc": {
-      output: type({
-        did: "string",
-        handle: "string",
-        pds: "string",
-        signing_key: "string"
+      output: v.object({
+        did: v.string(),
+        handle: v.string(),
+        pds: v.string(),
+        signing_key: v.string()
       }),
-      query: type({
-        identifier: "string"
+      query: v.object({
+        identifier: v.string()
       })
     }
   },

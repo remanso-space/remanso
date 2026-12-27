@@ -46,7 +46,7 @@ screenshot comparisons through `toMatchScreenshot`.
 - **Vue 3** (3.5) with Composition API, **Pinia** for state, **Vue Router**
 - **Vite 7** build tool, **TypeScript** strict mode
 - **Tailwind CSS v4** + **DaisyUI v5** for styling (PostCSS plugin approach, not tailwind.config.js)
-- **arktype** for runtime type validation (used by the ATProto module)
+- **valibot** for runtime type validation
 - **PouchDB** (IndexedDB) for local persistence
 - **Octokit** for GitHub API integration
 - **markdown-it** with plugins (KaTeX, Shikiji, checkboxes, GitHub alerts) and
