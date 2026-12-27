@@ -483,59 +483,65 @@ pre.tikz svg {
   font-size: 0.85em;
 }
 
+/* GitHub alerts as margin notes: the sheet's own ink on a faint wash of the
+   alert's colour, with the colour carried by the rule, icon and title. A solid
+   fill made every alert shout, and turned links inside it unreadable (teal on
+   yellow). --alert-ink pins lightness like --link-accent; re-measure ≥ 4.5:1
+   against the wash when touching a theme colour. */
 .markdown-alert {
-  padding: 1rem;
-  background-color: #ecf0f1;
-  border-radius: 1rem;
-  margin: 1rem 0;
+  --alert-color: var(--color-info);
+  --alert-ink: light-dark(
+    oklch(from var(--alert-color) 45% c h),
+    oklch(from var(--alert-color) 80% c h)
+  );
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--alert-ink);
+  border-radius: 0 var(--radius-box) var(--radius-box) 0;
+  background: color-mix(in oklab, var(--alert-color) 8%, var(--color-base-100));
   color: var(--color-base-content);
-  background-color: var(--color-base-300);
 }
 
-.markdown-alert-important {
-  background-color: var(--color-primary);
-  color: var(--color-primary-content);
+.markdown-alert > :first-child,
+.markdown-alert-title + * {
+  margin-top: 0;
 }
 
-.markdown-alert-important .markdown-alert-title svg path {
-  fill: var(--color-primary-content);
+.markdown-alert > :last-child {
+  margin-bottom: 0;
 }
 
 .markdown-alert-tip {
-  background-color: var(--color-info);
-  color: var(--color-info-content);
+  --alert-color: var(--color-success);
 }
 
-.markdown-alert-tip .markdown-alert-title svg path {
-  fill: var(--color-info-content);
+.markdown-alert-important {
+  --alert-color: var(--color-primary);
 }
 
 .markdown-alert-warning {
-  background-color: var(--color-warning);
-  color: var(--color-warning-content);
-}
-
-.markdown-alert-warning .markdown-alert-title svg path {
-  fill: var(--color-warning-content);
+  --alert-color: var(--color-warning);
 }
 
 .markdown-alert-caution {
-  background-color: var(--color-error);
-  color: var(--color-error-content);
-}
-
-.markdown-alert-caution .markdown-alert-title svg path {
-  fill: var(--color-error-content);
+  --alert-color: var(--color-error);
 }
 
 .markdown-alert-title {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+  color: var(--alert-ink);
+}
+
+.markdown-alert-title svg {
+  flex-shrink: 0;
 }
 
 .markdown-alert-title svg path {
-  fill: var(--color-base-content);
+  fill: currentColor;
 }
 
 iframe {
