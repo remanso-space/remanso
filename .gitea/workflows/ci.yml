@@ -59,18 +59,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The headless shell is a ~260MB download, so it is worth keeping between
-      # runs: the key follows the playwright version in the lockfile.
-      - name: Cache chromium
+      # Firefox is a large download, so it is worth keeping between runs: the
+      # key follows the playwright version in the lockfile.
+      - name: Cache firefox
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: ms-playwright-${{ hashFiles('pnpm-lock.yaml') }}
 
-      # The runner has root, so playwright installs chromium's shared libraries
-      # itself — _scripts/install-browser-deps.sh is only for machines without.
-      - name: Install chromium
-        run: pnpm exec playwright install --with-deps --only-shell chromium
+      # The runner has root, so playwright installs firefox's shared libraries
+      # itself.
+      - name: Install firefox
+        run: pnpm exec playwright install --with-deps firefox
 
       # CI=1 skips the screenshot comparisons: reference images depend on the
       # font stack of the machine that took them, and these were taken in the

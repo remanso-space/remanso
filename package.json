@@ -10,7 +10,7 @@
     "test": "vitest",
     "test:browser": "vitest --config vitest.browser.config.mts",
     "test:browser:update": "vitest --config vitest.browser.config.mts --run --update",
-    "browser:install": "bash _scripts/install-browser-deps.sh",
+    "browser:install": "playwright install firefox",
     "types": "tsc --noEmit",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
@@ -86,7 +86,7 @@
     "@types/sanitize-html": "^2.16.2",
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-vue": "^6.1.2",
-    "@vitest/browser-playwright": "^4.1.12",
+    "@vitest/browser-playwright": "^5.1.2",
     "@vue/compiler-sfc": "^3.5.48",
     "@vue/test-utils": "^2.6.0",
     "autoprefixer": "^10.7.1",
@@ -106,7 +106,7 @@
     "typescript": "~6.0.3",
     "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^4.1.12",
-    "vitest-browser-vue": "^2.1.0"
+    "vitest": "^5.1.2",
+    "vitest-browser-vue": "^3.1.0"
   }
 }
