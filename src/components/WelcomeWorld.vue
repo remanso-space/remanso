@@ -1749,7 +1749,13 @@ img {
   border-radius: 6px;
 }
 
+.quote-card > div {
+  min-width: 0;
+}
+
 .hw-btn.due-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-size: 0.85rem;
   padding: 0.35rem 0.8rem;
 }
