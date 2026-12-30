@@ -17,7 +17,7 @@ const open = defineModel<boolean>("open", { required: true })
 const { getSession } = useAtprotoLogin()
 const dialog = useTemplateRef<HTMLDialogElement>("dialog")
 
-const form = reactive({
+const form = reactive<Required<Publication>>({
   notes: { title: "", description: "" },
   recordings: { title: "", description: "" }
 })
@@ -47,6 +47,7 @@ const fill = (publication: Publication) => {
   for (const key of ["notes", "recordings"] as const) {
     form[key].title = publication[key]?.title ?? ""
     form[key].description = publication[key]?.description ?? ""
+    form[key].category = publication[key]?.category
   }
 }
 

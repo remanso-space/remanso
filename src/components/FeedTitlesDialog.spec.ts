@@ -88,6 +88,30 @@ describe("FeedTitlesDialog", () => {
     expect(wrapper.emitted("update:open")?.at(-1)).toEqual([false])
   })
 
+  it("keeps the podcast category set in Studio when saving titles", async () => {
+    vi.mocked(fetchPublication).mockResolvedValue({
+      recordings: { title: "Voix", category: "Society & Culture" }
+    })
+    const wrapper = subject()
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+
+    await wrapper.find("#recordings-title").setValue("Conclusion ?")
+    await wrapper.find("form.feed-titles").trigger("submit")
+    await flushPromises()
+
+    expect(savePublication).toHaveBeenCalledWith(
+      session,
+      expect.objectContaining({
+        recordings: {
+          title: "Conclusion ?",
+          description: "",
+          category: "Society & Culture"
+        }
+      })
+    )
+  })
+
   it("keeps the dialog open and says why when saving fails", async () => {
     vi.mocked(fetchPublication).mockResolvedValue({})
     vi.mocked(savePublication).mockRejectedValue(new Error("Token expired"))

@@ -8,6 +8,8 @@ export const MAX_DESCRIPTION = 300
 export interface FeedPresentation {
   title?: string
   description?: string
+  /** The recordings feed's podcast category, picked in Remanso Studio; kept as read. */
+  category?: string
 }
 
 export interface Publication {
@@ -25,10 +27,15 @@ const asText = (value: unknown): string | undefined =>
 
 const cleanFeed = (feed: unknown): FeedPresentation | undefined => {
   if (typeof feed !== "object" || feed === null) return undefined
-  const { title, description } = feed as Record<string, unknown>
-  const clean = { title: asText(title), description: asText(description) }
+  const { title, description, category } = feed as Record<string, unknown>
+  const clean = {
+    title: asText(title),
+    description: asText(description),
+    category: asText(category)
+  }
   if (!clean.title) delete clean.title
   if (!clean.description) delete clean.description
+  if (!clean.category) delete clean.category
   return Object.keys(clean).length ? clean : undefined
 }
 

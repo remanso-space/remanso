@@ -28,6 +28,18 @@ describe("publication", () => {
     ).toEqual({ notes: { title: "Carnets" } })
   })
 
+  it("keeps the podcast category set in Studio", () => {
+    expect(
+      cleanPublication({
+        recordings: {
+          title: "",
+          description: "",
+          category: "Society & Culture"
+        }
+      })
+    ).toEqual({ recordings: { category: "Society & Culture" } })
+  })
+
   it("reads the record from the author's PDS", async () => {
     const fetchMock = vi.fn(async () => ({
       ok: true,
