@@ -1,4 +1,6 @@
 {
   "hello": "Bonjour le monde",
-  "toggle-lang": "Changer la langue"
+  "toggle-lang": "Changer la langue",
+  "cards-sync-notice": "Votre progression sur les Cards reste sur cet appareil tant que vous ne vous reconnectez pas.",
+  "sign-in-again": "Se reconnecter"
 }

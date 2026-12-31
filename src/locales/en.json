@@ -1,4 +1,6 @@
 {
   "hello": "Hello World",
-  "toggle-lang": "Toggle lang"
+  "toggle-lang": "Toggle lang",
+  "cards-sync-notice": "Your Card progress stays on this device until you sign in again.",
+  "sign-in-again": "Sign in again"
 }
