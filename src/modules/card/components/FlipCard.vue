@@ -23,16 +23,19 @@ const success = () => emit("success")
 const fail = () => emit("fail")
 const needsReview = () => emit("needsReview")
 
-// `code` names the physical key: the number row answers on AZERTY as on
-// QWERTY, no Shift needed, and the numpad works too.
-const answers: Record<string, () => void> = {
-  Digit1: fail,
-  Numpad1: fail,
-  Digit2: success,
-  Numpad2: success,
-  Digit3: needsReview,
-  Numpad3: needsReview
-}
+// `code` names the physical key: the number row answers on AZERTY (& é ")
+// as on QWERTY, with or without Shift, and the numpad works too. `key` covers
+// a layout whose digits sit elsewhere.
+const answerKeys: [() => void, string[]][] = [
+  [fail, ["Digit1", "Numpad1", "1"]],
+  [success, ["Digit2", "Numpad2", "2"]],
+  [needsReview, ["Digit3", "Numpad3", "3"]]
+]
+
+const answerFor = (event: KeyboardEvent) =>
+  answerKeys.find(([, keys]) =>
+    keys.some((key) => key === event.code || key === event.key)
+  )?.[0]
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -55,7 +58,7 @@ useEventListener(window, "keydown", (event: KeyboardEvent) => {
     return
   }
 
-  const answer = flipped.value ? answers[event.code] : undefined
+  const answer = flipped.value ? answerFor(event) : undefined
   if (answer) {
     event.preventDefault()
     answer()

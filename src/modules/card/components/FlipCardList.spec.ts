@@ -130,4 +130,23 @@ describe("FlipCardList", () => {
     expect(wrapper.emitted("fail")?.[0]).toEqual(["RepetitionCard-_cards/a.md"])
     wrapper.unmount()
   })
+
+  it("answers AZERTY's é and Shift+2 alike", async () => {
+    const wrapper = mountList([
+      repetition("_cards/a.md", 1),
+      repetition("_cards/b.md", 2)
+    ])
+    const press = (init: KeyboardEventInit) => {
+      window.dispatchEvent(new KeyboardEvent("keydown", init))
+      return wrapper.vm.$nextTick()
+    }
+
+    await press({ code: "Space", key: " " })
+    await press({ code: "Digit2", key: "é" })
+    await press({ code: "Space", key: " " })
+    await press({ code: "Digit2", key: "2", shiftKey: true })
+
+    expect(wrapper.emitted("success")).toHaveLength(2)
+    wrapper.unmount()
+  })
 })
