@@ -46,7 +46,6 @@ export const useSpacedRepetitionCards = () => {
 
   const {
     state: cards,
-    isLoading: isFetching,
     execute
   } = useAsyncState(
     async () => {
@@ -102,16 +101,17 @@ export const useSpacedRepetitionCards = () => {
       return cards
     },
     [],
-    { immediate: false, onError: () => (hasLoadedOnce.value = true) }
+    {
+      immediate: false,
+      // A refresh keeps the cards on screen instead of blanking them.
+      resetOnExecute: false,
+      onError: () => (hasLoadedOnce.value = true)
+    }
   )
 
-  // An empty file list says nothing until the tree has arrived.
-  const isLoading = computed(
-    () =>
-      isFetching.value ||
-      !hasLoadedOnce.value ||
-      (!store.filesLoaded && !store.filesError)
-  )
+  // Only the first load shows the loader: the store fills the tree from its
+  // cache, then again from GitHub, and that second pass must not flash it.
+  const isLoading = computed(() => !hasLoadedOnce.value && !store.filesError)
 
   const answer = async (
     cardId: string,
@@ -159,7 +159,20 @@ export const useSpacedRepetitionCards = () => {
     { immediate: true }
   )
 
-  watch(cardFiles, () => execute(), { immediate: true })
+  // The same cards at the same versions: nothing to reload.
+  const cardFilesKey = computed(() =>
+    store.filesLoaded
+      ? cardFiles.value.map((file) => `${file.path}@${file.sha}`).join("\n")
+      : undefined
+  )
+
+  watch(
+    cardFilesKey,
+    (key) => {
+      if (key !== undefined) execute()
+    },
+    { immediate: true }
+  )
 
   return {
     cards,
