@@ -1,23 +1,75 @@
 <script setup lang="ts">
-import { computed } from "vue"
+import { computed, reactive, watch } from "vue"
 
 import { noteEventBus } from "@/bus/noteEventBus"
 import FluxNote from "@/components/FluxNote.vue"
 import SheetTitle from "@/components/SheetTitle.vue"
 import { data } from "@/data/data"
 import { DataType } from "@/data/DataType.enum"
+import { useFile } from "@/hooks/useFile.hook"
 import { useNeedReviewCards } from "@/modules/card/hooks/useNeedReviewCards"
 import { useRepetitionSync } from "@/modules/card/hooks/useRepetitionSync"
 import { RepetitionCard } from "@/modules/card/models/RepetitionCard"
+import { parseCardContent } from "@/modules/card/services/parseCardContent"
 import { cardPathFromId } from "@/modules/card/services/repetitionSync"
+import { useUserRepoStore } from "@/modules/repo/store/userRepo.store"
 
 const props = defineProps<{
   user: string
   repo: string
 }>()
 
-const { cardsToReview, isReady } = useNeedReviewCards(props.user, props.repo)
+const store = useUserRepoStore()
+const { cardsToReview, isReady, execute } = useNeedReviewCards(
+  props.user,
+  props.repo
+)
 const { sync } = useRepetitionSync()
+
+const cardFiles = computed(() =>
+  store.files.filter(
+    (file) => file.path?.startsWith("_cards/") && file.path.endsWith(".md")
+  )
+)
+
+// A card flagged on another device: pull the reader's space before listing.
+watch(
+  () => store.filesLoaded,
+  async (loaded) => {
+    if (!loaded || !cardFiles.value.length) return
+    await sync(cardFiles.value.flatMap((file) => (file.path ? [file.path] : [])))
+    await execute()
+  },
+  { immediate: true }
+)
+
+/** The card's leading heading, or its first line, keyed by Path. */
+const titles = reactive<Record<string, string>>({})
+
+const titleOf = (raw: string) => {
+  const firstLine = parseCardContent(raw)
+    .front.split("\n")
+    .find((line) => line.trim())
+  return firstLine?.replace(/^#+\s*/, "").trim() || undefined
+}
+
+watch(
+  () => [cardsToReview.value, cardFiles.value] as const,
+  ([cards, files]) => {
+    for (const card of cards) {
+      const path = cardPathFromId(props.user, props.repo, card._id ?? "")
+      const sha = files.find((file) => file.path === path)?.sha
+      if (!path || !sha || path in titles) continue
+      titles[path] = ""
+      useFile(sha, false)
+        .getRawContent()
+        .then((raw) => {
+          titles[path] = (raw && titleOf(raw)) || ""
+        })
+    }
+  },
+  { immediate: true }
+)
 
 const flagged = computed(() =>
   cardsToReview.value.flatMap((card) => {
@@ -27,7 +79,9 @@ const flagged = computed(() =>
       {
         id: card._id,
         path,
-        name: path.replace(/^_cards\//, "").replace(/\.md$/, "")
+        name:
+          titles[path] ||
+          path.replace(/^_cards\//, "").replace(/\.md$/, "")
       }
     ]
   })
@@ -61,14 +115,16 @@ const putBack = async (id: string, path: string) => {
       :parse-content="false"
       :with-content="false"
     >
-      <sheet-title title="Cards to review">
-        <p>Cards you flagged “needs review” stay out of the deck. Fix them, then put them back.</p>
+      <sheet-title title="Flagged cards">
+        <p>
+          Flagged cards stay out of the deck. Fix them, then put them back.
+        </p>
       </sheet-title>
       <div
         v-if="!isReady"
         class="review-loading"
         aria-busy="true"
-        aria-label="Loading cards to review"
+        aria-label="Loading flagged cards"
       >
         <div class="skeleton h-4 w-3/4"></div>
         <div class="skeleton h-4 w-1/2"></div>
@@ -93,7 +149,7 @@ const putBack = async (id: string, path: string) => {
           </button>
         </li>
       </TransitionGroup>
-      <p v-else class="review-empty">No cards marked for review.</p>
+      <p v-else class="review-empty">No flagged cards.</p>
       <footer class="cards-footer">
         <router-link
           :to="{ name: 'SpacedRepetitionCard', params: { user, repo } }"

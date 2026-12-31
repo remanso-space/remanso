@@ -94,7 +94,7 @@ const { t } = useI18n()
       </section>
       <footer class="cards-footer">
         <router-link :to="{ name: 'NeedReviewCards', params: { user, repo } }">
-          Cards to review
+          Flagged cards
         </router-link>
       </footer>
     </flux-note>
