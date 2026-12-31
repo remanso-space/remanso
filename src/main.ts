@@ -12,6 +12,7 @@ import {
 import { createI18n } from "vue-i18n"
 
 import { messages } from "@/locales/message"
+import { CARDS_SCOPE } from "@/modules/atproto/cardReviewSpace"
 import { CLIENT_ID } from "@/modules/atproto/clientId"
 import { FAVORITES_SCOPE } from "@/modules/atproto/favoriteSpace"
 import {
@@ -45,7 +46,7 @@ createApp(App)
       clientId: CLIENT_ID,
       dev: import.meta.env.DEV,
       // Must match client-metadata.json.
-      scope: `atproto transition:generic ${FAVORITES_SCOPE}`,
+      scope: `atproto transition:generic ${FAVORITES_SCOPE} ${CARDS_SCOPE}`,
       // The identity hint stays in PouchDB, so a reload paints a handle before
       // any network call. The grant itself lives in the SDK's IndexedDB.
       storage: {
