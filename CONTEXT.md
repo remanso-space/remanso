@@ -66,7 +66,7 @@ A reference to a Note **by SHA** that resolves to that _exact, immutable_ versio
 ### Spaced repetition
 
 **Card**:
-A flashcard reviewed via spaced repetition — its content (front, back, references) and its review schedule together form one Card. Content lives in `_cards/` markdown; the schedule lives in the local DB (an implementation split, not two domain concepts).
+A flashcard reviewed via spaced repetition — its content (front, back, references) and its review schedule together form one Card. Content lives in `_cards/` markdown; the schedule lives in the local DB and, when the reader is signed in with ATProto, in their private `space.remanso.cards` space on their PDS, scoped per repo (an implementation split, not two domain concepts).
 _Avoid_: using "Card" to mean only the content, or only the schedule. The pair (`Repetition` in code) **is** the Card.
 
 **Level**:

@@ -106,10 +106,15 @@ src/
 
 Cards are markdown files under `_cards/` in the notes repo, each written as
 `front ___ back ___ references`. Review state (level, next date, needs-review)
-lives in PouchDB for speed and is mirrored to `.remanso.cards.json` at the repo
-root, committed through the GitHub contents API, so a session started on one
-device continues on another. Conflicts resolve per card on `updatedAt`, last
-answer wins. Without push rights the state stays local.
+lives in PouchDB for speed, under ids scoped by `owner/repo/path`, and is
+mirrored to the reader's private space `space.remanso.cards` on their PDS
+(`cardReviewSpace.ts`, one `space.remanso.cardReview` record per Card, keyed by
+the SHA-256 of `owner/repo/path`), so a session started on one device continues
+on another, whatever the reader's rights on the repo. Conflicts resolve per card
+on `updatedAt`, last answer wins. Without an ATProto session holding the Cards
+scope the state stays on the device. `.remanso.cards.json`, where the state
+used to be committed, is read once per repo as a migration source and never
+written.
 
 ### Reading quotes
 
