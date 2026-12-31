@@ -11,12 +11,13 @@ import { useLinks } from "@/hooks/useLinks.hook"
 import { markdownBuilder } from "@/hooks/useMarkdown.hook"
 import { useRepetitionSync } from "@/modules/card/hooks/useRepetitionSync"
 import { Card } from "@/modules/card/models/Card"
-import { RepetitionCard } from "@/modules/card/models/RepetitionCard"
+import {
+  MAX_LEVEL,
+  RepetitionCard
+} from "@/modules/card/models/RepetitionCard"
 import { parseCardContent } from "@/modules/card/services/parseCardContent"
 import { cardIdFromPath } from "@/modules/card/services/repetitionSync"
 import { useUserRepoStore } from "@/modules/repo/store/userRepo.store"
-
-const MAX_LEVEL = 8
 
 /** Cards are markdown files under `_cards/`. */
 const CARDS_DIR = "_cards/"
@@ -104,7 +105,13 @@ export const useSpacedRepetitionCards = () => {
     { immediate: false, onError: () => (hasLoadedOnce.value = true) }
   )
 
-  const isLoading = computed(() => isFetching.value || !hasLoadedOnce.value)
+  // An empty file list says nothing until the tree has arrived.
+  const isLoading = computed(
+    () =>
+      isFetching.value ||
+      !hasLoadedOnce.value ||
+      (!store.filesLoaded && !store.filesError)
+  )
 
   const answer = async (
     cardId: string,
