@@ -6,16 +6,16 @@ import SheetTitle from "@/components/SheetTitle.vue"
 import { useNeedReviewCards } from "@/modules/card/hooks/useNeedReviewCards"
 import { cardPathFromId } from "@/modules/card/services/repetitionSync"
 
-defineProps<{
+const props = defineProps<{
   user: string
   repo: string
 }>()
 
-const { cardsToReview } = useNeedReviewCards()
+const { cardsToReview } = useNeedReviewCards(props.user, props.repo)
 const cardNames = computed(() =>
   cardsToReview.value.map((card) => ({
     id: card._id,
-    name: cardPathFromId(card._id ?? "")
+    name: cardPathFromId(props.user, props.repo, card._id ?? "")
   }))
 )
 </script>

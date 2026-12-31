@@ -63,7 +63,7 @@ export const useSpacedRepetitionCards = () => {
         const repetition = await data.getOrCreate<
           DataType.RepetitionCard,
           RepetitionCard
-        >(cardIdFromPath(cardFile.path), {
+        >(cardIdFromPath(store.user, store.repo, cardFile.path), {
           $type: DataType.RepetitionCard,
           level: 1,
           repeatDate: new Date(0).toISOString(),

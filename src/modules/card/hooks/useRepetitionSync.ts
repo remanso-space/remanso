@@ -12,6 +12,7 @@ import {
   parseRepetitionFile,
   REPETITION_FILE_PATH,
   RepetitionEntries,
+  repoCardPrefix,
   sameEntry,
   serializeRepetitionFile
 } from "@/modules/card/services/repetitionSync"
@@ -34,14 +35,14 @@ export const useRepetitionSync = () => {
 
   const readLocal = async () => {
     const docs = await data.getAll<DataType.RepetitionCard, RepetitionCard>({
-      prefix: DataType.RepetitionCard
+      prefix: repoCardPrefix(store.user, store.repo)
     })
 
     const byPath = new Map<string, RepetitionCard>()
     const entries: RepetitionEntries = {}
 
     for (const doc of docs) {
-      const path = cardPathFromId(doc._id ?? "")
+      const path = cardPathFromId(store.user, store.repo, doc._id ?? "")
       if (!path) continue
       byPath.set(path, doc)
       entries[path] = entryFromCard(doc)
@@ -100,7 +101,7 @@ export const useRepetitionSync = () => {
       .filter(([path, entry]) => !sameEntry(local[path], entry))
       .map(([path, entry]) => ({
         ...(byPath.get(path) ?? {}),
-        ...cardFromEntry(path, entry)
+        ...cardFromEntry(store.user, store.repo, path, entry)
       }))
 
     if (updates.length) {

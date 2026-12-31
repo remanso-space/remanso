@@ -10,7 +10,9 @@ import {
   mergeRepetitions,
   parseRepetitionFile,
   RepetitionEntries,
-  serializeRepetitionFile
+  repoCardPrefix,
+  serializeRepetitionFile,
+  unscopedCardId
 } from "@/modules/card/services/repetitionSync"
 
 const entry = (overrides: Partial<RepetitionEntries[string]> = {}) => ({
@@ -22,21 +24,44 @@ const entry = (overrides: Partial<RepetitionEntries[string]> = {}) => ({
 })
 
 describe("card ids", () => {
-  it("round-trips a card path", () => {
-    const id = cardIdFromPath("_cards/bayes-01.md")
-    expect(id).toBe("RepetitionCard-_cards/bayes-01.md")
-    expect(cardPathFromId(id)).toBe("_cards/bayes-01.md")
+  it("round-trips a card path within its repo", () => {
+    const id = cardIdFromPath("julien", "notes", "_cards/bayes-01.md")
+    expect(id).toBe("RepetitionCard-julien/notes/_cards/bayes-01.md")
+    expect(cardPathFromId("julien", "notes", id)).toBe("_cards/bayes-01.md")
   })
 
-  it("leaves an unprefixed id alone", () => {
-    expect(cardPathFromId("_cards/bayes-01.md")).toBe("_cards/bayes-01.md")
+  it("lowercases owner and repo, not the path", () => {
+    expect(cardIdFromPath("Julien", "Notes", "_cards/Bayes.md")).toBe(
+      "RepetitionCard-julien/notes/_cards/Bayes.md"
+    )
+    expect(repoCardPrefix("Julien", "Notes")).toBe(
+      "RepetitionCard-julien/notes/"
+    )
+  })
+
+  it("gives the same path two ids in two repos", () => {
+    expect(cardIdFromPath("julien", "notes", "_cards/a.md")).not.toBe(
+      cardIdFromPath("julien", "other", "_cards/a.md")
+    )
+  })
+
+  it("reads no path from another repo's id, nor from an unscoped one", () => {
+    const other = cardIdFromPath("julien", "other", "_cards/a.md")
+    expect(cardPathFromId("julien", "notes", other)).toBeUndefined()
+    expect(
+      cardPathFromId("julien", "notes", "RepetitionCard-_cards/a.md")
+    ).toBeUndefined()
+  })
+
+  it("keeps the unscoped id of a card saved before ids carried the repo", () => {
+    expect(unscopedCardId("_cards/a.md")).toBe("RepetitionCard-_cards/a.md")
   })
 })
 
 describe("entryFromCard", () => {
   it("normalises a legacy Date repeatDate to an ISO string", () => {
     const card: RepetitionCard = {
-      _id: cardIdFromPath("_cards/a.md"),
+      _id: cardIdFromPath("julien", "notes", "_cards/a.md"),
       $type: DataType.RepetitionCard,
       level: 3,
       repeatDate: new Date("2026-09-20T00:00:00.000Z"),
@@ -53,7 +78,7 @@ describe("entryFromCard", () => {
 
   it("survives a broken date", () => {
     const card = {
-      _id: cardIdFromPath("_cards/a.md"),
+      _id: cardIdFromPath("julien", "notes", "_cards/a.md"),
       $type: DataType.RepetitionCard,
       level: 1,
       repeatDate: "not a date",
@@ -66,8 +91,8 @@ describe("entryFromCard", () => {
 
 describe("cardFromEntry", () => {
   it("rebuilds a document with the id derived from the path", () => {
-    expect(cardFromEntry("_cards/a.md", entry())).toEqual({
-      _id: "RepetitionCard-_cards/a.md",
+    expect(cardFromEntry("julien", "notes", "_cards/a.md", entry())).toEqual({
+      _id: "RepetitionCard-julien/notes/_cards/a.md",
       $type: DataType.RepetitionCard,
       level: 2,
       repeatDate: "2026-09-20T00:00:00.000Z",

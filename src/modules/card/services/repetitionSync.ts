@@ -25,10 +25,21 @@ export interface RepetitionFile {
 
 const ID_PREFIX = `${DataType.RepetitionCard}-`
 
-export const cardIdFromPath = (path: string) => `${ID_PREFIX}${path}`
+/** Every local Card id of a repo starts with this; owner and repo are lowercased, as GitHub ignores their case. */
+export const repoCardPrefix = (owner: string, repo: string) =>
+  `${ID_PREFIX}${owner.toLowerCase()}/${repo.toLowerCase()}/`
 
-export const cardPathFromId = (id: string) =>
-  id.startsWith(ID_PREFIX) ? id.slice(ID_PREFIX.length) : id
+export const cardIdFromPath = (owner: string, repo: string, path: string) =>
+  `${repoCardPrefix(owner, repo)}${path}`
+
+/** The Card's Path, or undefined when the id belongs to another repo. */
+export const cardPathFromId = (owner: string, repo: string, id: string) => {
+  const prefix = repoCardPrefix(owner, repo)
+  return id.startsWith(prefix) ? id.slice(prefix.length) : undefined
+}
+
+/** Ids from before they carried the repo: only the Path, shared by every repo. */
+export const unscopedCardId = (path: string) => `${ID_PREFIX}${path}`
 
 const isoOr = (value: string | Date | undefined | null, fallback: string) => {
   if (!value) return fallback
@@ -44,10 +55,12 @@ export const entryFromCard = (card: RepetitionCard): RepetitionEntry => ({
 })
 
 export const cardFromEntry = (
+  owner: string,
+  repo: string,
   path: string,
   entry: RepetitionEntry
 ): RepetitionCard => ({
-  _id: cardIdFromPath(path),
+  _id: cardIdFromPath(owner, repo, path),
   $type: DataType.RepetitionCard,
   level: entry.level,
   repeatDate: entry.repeatDate,
