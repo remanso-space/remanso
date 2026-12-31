@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { useEventListener } from "@vueuse/core"
 import { nextTick, ref, useTemplateRef } from "vue"
 
 import { Card } from "../models/Card"
@@ -21,6 +22,45 @@ const flip = async () => {
 const success = () => emit("success")
 const fail = () => emit("fail")
 const needsReview = () => emit("needsReview")
+
+// `code` names the physical key: the number row answers on AZERTY as on
+// QWERTY, no Shift needed, and the numpad works too.
+const answers: Record<string, () => void> = {
+  Digit1: fail,
+  Numpad1: fail,
+  Digit2: success,
+  Numpad2: success,
+  Digit3: needsReview,
+  Numpad3: needsReview
+}
+
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable ||
+    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+
+const isControl = (target: EventTarget | null) =>
+  target instanceof HTMLElement && !!target.closest("button, a, summary")
+
+useEventListener(window, "keydown", (event: KeyboardEvent) => {
+  if (event.defaultPrevented || event.repeat) return
+  if (event.metaKey || event.ctrlKey || event.altKey) return
+  if (isTyping(event.target)) return
+
+  if (event.code === "Space" || event.code === "Enter") {
+    // A focused button already answers to Space and Enter.
+    if (isControl(event.target)) return
+    event.preventDefault()
+    flip()
+    return
+  }
+
+  const answer = flipped.value ? answers[event.code] : undefined
+  if (answer) {
+    event.preventDefault()
+    answer()
+  }
+})
 </script>
 
 <template>
@@ -33,8 +73,14 @@ const needsReview = () => emit("needsReview")
       >
         <div class="face-body" v-html="card.front"></div>
         <footer class="face-footer not-prose">
-          <button ref="reveal" type="button" class="reveal" @click.stop="flip">
-            Show answer
+          <button
+            ref="reveal"
+            type="button"
+            class="reveal"
+            aria-keyshortcuts="Space"
+            @click.stop="flip"
+          >
+            Show answer <kbd aria-hidden="true">Space</kbd>
           </button>
         </footer>
       </section>
@@ -55,14 +101,29 @@ const needsReview = () => emit("needsReview")
         <footer class="actions not-prose" @click.stop>
           <p>Did you remember this?</p>
           <div class="buttons">
-            <button type="button" class="btn btn-warning" @click="fail">
-              failed
+            <button
+              type="button"
+              class="btn btn-warning"
+              aria-keyshortcuts="1"
+              @click="fail"
+            >
+              failed <kbd aria-hidden="true">1</kbd>
             </button>
-            <button type="button" class="btn btn-success" @click="success">
-              got it
+            <button
+              type="button"
+              class="btn btn-success"
+              aria-keyshortcuts="2"
+              @click="success"
+            >
+              got it <kbd aria-hidden="true">2</kbd>
             </button>
-            <button type="button" class="btn btn-ghost" @click="needsReview">
-              <em>needs review</em>
+            <button
+              type="button"
+              class="btn btn-ghost"
+              aria-keyshortcuts="3"
+              @click="needsReview"
+            >
+              <em>flag</em> <kbd aria-hidden="true">3</kbd>
             </button>
           </div>
         </footer>
@@ -229,6 +290,26 @@ const needsReview = () => emit("needsReview")
         transform: scale(0.97);
       }
     }
+  }
+}
+
+// Shortcut hints only where there is a keyboard to press them.
+.flip-card kbd {
+  display: none;
+  min-width: 1.4em;
+  padding: 0 0.3em;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  font-family: "Courier Prime", ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-style: normal;
+  line-height: 1.5;
+  opacity: 0.6;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .flip-card kbd {
+    display: inline-block;
   }
 }
 

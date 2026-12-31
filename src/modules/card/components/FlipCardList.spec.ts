@@ -70,7 +70,7 @@ describe("FlipCardList", () => {
   it("drops a card marked as needing review without requeueing it", async () => {
     const wrapper = mountList([repetition("_cards/a.md", 1)])
 
-    await answer(wrapper, "needs review")
+    await answer(wrapper, "flag")
 
     expect(wrapper.emitted("needsReview")?.[0]).toEqual([
       "RepetitionCard-_cards/a.md"
@@ -105,11 +105,29 @@ describe("FlipCardList", () => {
     ])
 
     await answer(wrapper, "got it")
-    await answer(wrapper, "needs review")
+    await answer(wrapper, "flag")
     await answer(wrapper, "failed")
     await answer(wrapper, "got it")
 
     expect(wrapper.text()).toContain("No more cards to check!")
-    expect(wrapper.text()).toContain("2 remembered · 1 missed · 1 flagged for review")
+    expect(wrapper.text()).toContain("2 remembered · 1 missed · 1 flagged")
+  })
+
+  it("answers from the number row whatever the keyboard layout", async () => {
+    const wrapper = mountList([repetition("_cards/a.md", 1)])
+    const press = (code: string, key: string) => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { code, key }))
+      return wrapper.vm.$nextTick()
+    }
+
+    // On AZERTY the 1 key types "&" unshifted: only its code says 1.
+    await press("Digit1", "&")
+    expect(wrapper.emitted("fail")).toBeUndefined()
+
+    await press("Space", " ")
+    await press("Digit1", "&")
+
+    expect(wrapper.emitted("fail")?.[0]).toEqual(["RepetitionCard-_cards/a.md"])
+    wrapper.unmount()
   })
 })

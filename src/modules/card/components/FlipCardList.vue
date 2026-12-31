@@ -37,7 +37,7 @@ const summary = computed(() =>
   [
     [tally.value.remembered, "remembered"],
     [tally.value.missed, "missed"],
-    [tally.value.flagged, "flagged for review"]
+    [tally.value.flagged, "flagged"]
   ]
     .filter(([count]) => count)
     .map(([count, label]) => `${count} ${label}`)
