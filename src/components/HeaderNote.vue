@@ -1,38 +1,24 @@
 <script lang="ts" setup>
+import { computed } from "vue"
+
 import FontChange from "@/components/FontChange.vue"
 import HomeButton from "@/components/HomeButton.vue"
 import ShareNote from "@/components/ShareNote.vue"
+import { useUserRepoStore } from "@/modules/repo/store/userRepo.store"
 
 defineProps<{ user: string; repo: string }>()
+
+const store = useUserRepoStore()
+const hasCards = computed(() =>
+  store.files.some(
+    (file) => file.path?.startsWith("_cards/") && file.path.endsWith(".md")
+  )
+)
 </script>
 
 <template>
   <header class="header-note">
     <home-button />
-    <!-- <router-link
-      :to="{ name: 'SpacedRepetitionCard', params: { user, repo } }"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="icon icon-tabler icon-tabler-id"
-        width="36"
-        height="36"
-        viewBox="0 0 24 24"
-        stroke-width="1.5"
-        stroke="currentColor"
-        fill="none"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-        <rect x="3" y="4" width="18" height="16" rx="3" />
-        <circle cx="9" cy="10" r="2" />
-        <line x1="15" y1="8" x2="17" y2="8" />
-        <line x1="15" y1="12" x2="17" y2="12" />
-        <line x1="7" y1="16" x2="17" y2="16" />
-      </svg>
-    </router-link> -->
-
     <button
       class="btn btn-ghost btn-circle text-base-content"
       onclick="font_modal.showModal()"
@@ -125,6 +111,34 @@ defineProps<{ user: string; repo: string }>()
       </svg>
     </router-link>
     <router-link
+      v-if="hasCards"
+      class="btn btn-ghost btn-circle"
+      :to="{ name: 'SpacedRepetitionCard', params: { user, repo } }"
+      aria-label="Cards"
+      title="Cards"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="30"
+        height="30"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="icon icon-tabler icons-tabler-outline icon-tabler-cards"
+      >
+        <path
+          d="M3.604 7.197l7.138 -3.109a.96 .96 0 0 1 1.27 .527l4.924 11.902a1 1 0 0 1 -.514 1.304l-7.137 3.109a.96 .96 0 0 1 -1.271 -.527l-4.924 -11.903a1 1 0 0 1 .514 -1.304z"
+        />
+        <path d="M15 4h1a1 1 0 0 1 1 1v3.5" />
+        <path
+          d="M20 6c.264 .112 .52 .217 .768 .315a1 1 0 0 1 .53 1.311l-2.298 5.374"
+        />
+      </svg>
+    </router-link>
+    <router-link
       class="btn btn-ghost btn-circle"
       :to="{ name: 'FleetingNotes', params: { user, repo } }"
     >
@@ -165,6 +179,17 @@ defineProps<{ user: string; repo: string }>()
   align-items: center;
   justify-content: space-between;
   margin-top: 10px;
+  container-type: inline-size;
+
+  // Eight buttons beside the 48px logo overflow a 320px phone: shrink them with the header instead.
+  :deep(.btn-circle:not(.btn-lg)) {
+    --size: min(2.5rem, (100cqi - 48px) / 7);
+
+    svg {
+      width: 75%;
+      height: auto;
+    }
+  }
 
   button {
     color: var(--link-accent);
