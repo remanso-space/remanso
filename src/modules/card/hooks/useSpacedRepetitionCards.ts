@@ -30,7 +30,7 @@ export const useSpacedRepetitionCards = () => {
   const { toHTML } = markdownBuilder()
   const store = useUserRepoStore()
   const { listenToClick } = useLinks("flip-card")
-  const { sync, pushSoon } = useRepetitionSync()
+  const { sync, pushSoon, needsCardsSignIn } = useRepetitionSync()
 
   const cardFiles = computed(() =>
     store.files.filter(
@@ -51,7 +51,9 @@ export const useSpacedRepetitionCards = () => {
     async () => {
       // Pull the repo's review state first: a card answered on another device
       // must not come back up here.
-      await sync()
+      await sync(
+        cardFiles.value.flatMap((file) => (file.path ? [file.path] : []))
+      )
 
       const cards: Repetition[] = []
 
@@ -158,6 +160,7 @@ export const useSpacedRepetitionCards = () => {
     successRepetition,
     failRepetition,
     needsReview,
-    isLoading
+    isLoading,
+    needsCardsSignIn
   }
 }

@@ -11,7 +11,6 @@ import {
   parseRepetitionFile,
   RepetitionEntries,
   repoCardPrefix,
-  serializeRepetitionFile,
   unscopedCardId
 } from "@/modules/card/services/repetitionSync"
 
@@ -147,7 +146,7 @@ describe("mergeRepetitions", () => {
 
 describe("parseRepetitionFile", () => {
   it("reads the cards back", () => {
-    const raw = serializeRepetitionFile({ "a.md": entry() })
+    const raw = JSON.stringify({ version: 1, cards: { "a.md": entry() } })
     expect(parseRepetitionFile(raw)).toEqual({ "a.md": entry() })
   })
 
@@ -162,18 +161,5 @@ describe("parseRepetitionFile", () => {
     })
 
     expect(Object.keys(parseRepetitionFile(raw))).toEqual(["a.md"])
-  })
-})
-
-describe("serializeRepetitionFile", () => {
-  it("sorts keys and ends with a newline so git diffs stay readable", () => {
-    const raw = serializeRepetitionFile({
-      "b.md": entry(),
-      "a.md": entry()
-    })
-
-    expect(raw.endsWith("\n")).toBe(true)
-    expect(raw.indexOf('"a.md"')).toBeLessThan(raw.indexOf('"b.md"'))
-    expect(JSON.parse(raw).version).toBe(1)
   })
 })

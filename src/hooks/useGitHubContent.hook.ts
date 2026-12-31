@@ -82,7 +82,10 @@ export const useGitHubContent = ({
         sha: file.sha,
         content: decodeBase64ToUTF8(file.content)
       }
-    } catch {
+    } catch (error) {
+      if ((error as { status?: number })?.status === 404) {
+        return { kind: "missing" }
+      }
       return { kind: "offline" }
     }
   }

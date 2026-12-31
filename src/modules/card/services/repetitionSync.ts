@@ -1,11 +1,7 @@
 import { DataType } from "@/data/DataType.enum"
 import { RepetitionCard } from "@/modules/card/models/RepetitionCard"
 
-/**
- * Review state lives in the repo, next to `.remanso.json`, so a session started
- * on the phone keeps its levels on the laptop. IndexedDB stays the fast path;
- * this file is the shared truth between devices.
- */
+/** Where review state lived before the PDS space: read once per repo, then never written. */
 export const REPETITION_FILE_PATH = ".remanso.cards.json"
 
 export interface RepetitionEntry {
@@ -18,7 +14,7 @@ export interface RepetitionEntry {
 /** Keyed by the card's path in the repo, e.g. `_cards/bayes-01.md`. */
 export type RepetitionEntries = Record<string, RepetitionEntry>
 
-export interface RepetitionFile {
+interface RepetitionFile {
   version: 1
   cards: RepetitionEntries
 }
@@ -120,12 +116,4 @@ export const parseRepetitionFile = (raw: string): RepetitionEntries => {
   } catch {
     return {}
   }
-}
-
-/** Sorted keys and a trailing newline: the diffs stay readable in git. */
-export const serializeRepetitionFile = (cards: RepetitionEntries): string => {
-  const sorted = Object.fromEntries(
-    Object.entries(cards).sort(([a], [b]) => a.localeCompare(b))
-  )
-  return `${JSON.stringify({ version: 1, cards: sorted }, null, 2)}\n`
 }
