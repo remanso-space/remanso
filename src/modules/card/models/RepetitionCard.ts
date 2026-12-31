@@ -9,3 +9,6 @@ export interface RepetitionCard extends Model<DataType.RepetitionCard> {
   /** ISO string of the last answer, used to resolve cross-device conflicts. */
   updatedAt?: string
 }
+
+/** A Card at this level is learnt and leaves the review queue. */
+export const MAX_LEVEL = 8

@@ -96,4 +96,20 @@ describe("FlipCardList", () => {
     expect(wrapper.html()).toContain("front _cards/c.md")
     expect(wrapper.text()).toContain("1 left")
   })
+
+  it("sums up the session once every card is answered", async () => {
+    const wrapper = mountList([
+      repetition("_cards/a.md", 1),
+      repetition("_cards/b.md", 2),
+      repetition("_cards/c.md", 3)
+    ])
+
+    await answer(wrapper, "got it")
+    await answer(wrapper, "needs review")
+    await answer(wrapper, "failed")
+    await answer(wrapper, "got it")
+
+    expect(wrapper.text()).toContain("No more cards to check!")
+    expect(wrapper.text()).toContain("2 remembered · 1 missed · 1 flagged for review")
+  })
 })
