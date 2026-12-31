@@ -13,7 +13,6 @@ export class SpaceError extends Error {
   }
 }
 
-/** Whether a granted OAuth scope lets the app read and write the given space type. */
 export const hasSpaceScope = (scope: string, spaceType: string): boolean =>
   scope
     .split(" ")
