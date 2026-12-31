@@ -109,8 +109,8 @@ export const useSpacedRepetitionCards = () => {
     }
   )
 
-  // Only the first load shows the loader: the store fills the tree from its
-  // cache, then again from GitHub, and that second pass must not flash it.
+  // The store fills the tree from its cache, then again from GitHub. Only
+  // the first load shows the loader, so the second pass does not flash it.
   const isLoading = computed(() => !hasLoadedOnce.value && !store.filesError)
 
   const answer = async (

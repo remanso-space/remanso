@@ -179,8 +179,8 @@ useEventListener(window, "keydown", (event: KeyboardEvent) => {
     transform: rotateY(180deg);
   }
 
-  // The front's leading heading names where the card comes from: a quiet
-  // eyebrow at the top, so the question itself holds the centre.
+  // The front's leading heading names the card's source. It sits small at
+  // the top so the question holds the centre.
   .flip-card-front .face-body {
     flex: 1;
     display: flex;
@@ -316,7 +316,7 @@ useEventListener(window, "keydown", (event: KeyboardEvent) => {
   }
 }
 
-// No turn: the faces cross-fade in place, which still says the card changed.
+// Reduced motion: the faces cross-fade in place instead of turning.
 @media (prefers-reduced-motion: reduce) {
   .flip-card {
     .flip-card-inner,

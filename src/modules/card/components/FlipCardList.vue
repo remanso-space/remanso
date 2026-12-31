@@ -41,7 +41,7 @@ const summary = computed(() =>
   ]
     .filter(([count]) => count)
     .map(([count, label]) => `${count} ${label}`)
-    .join(" · ")
+    .join(", ")
 )
 
 const currentId = computed(() => current.value?.repetition._id ?? "")
@@ -196,8 +196,8 @@ const needsReview = () => {
     }
   }
 
-  // The next card rises from the deck. No leave: the answer is already
-  // saved, nothing should hold the reader back.
+  // The next card rises from the deck. The answered card goes at once,
+  // since its answer is already saved.
   .deck-top {
     animation: card-rise var(--dur-base) var(--ease-out) backwards;
   }

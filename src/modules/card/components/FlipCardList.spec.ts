@@ -110,7 +110,7 @@ describe("FlipCardList", () => {
     await answer(wrapper, "got it")
 
     expect(wrapper.text()).toContain("No more cards to check!")
-    expect(wrapper.text()).toContain("2 remembered · 1 missed · 1 flagged")
+    expect(wrapper.text()).toContain("2 remembered, 1 missed, 1 flagged")
   })
 
   it("answers from the number row whatever the keyboard layout", async () => {
