@@ -54,33 +54,6 @@ const copy = (url: string, label: string) => {
 </script>
 
 <template>
-  <button
-    class="btn btn-ghost btn-circle share-trigger"
-    title="Share this view"
-    aria-label="Share this view"
-    onclick="share_modal.showModal()"
-  >
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      class="icon icon-tabler icon-tabler-share"
-      width="30"
-      height="30"
-      viewBox="0 0 24 24"
-      stroke-width="1.5"
-      stroke="currentColor"
-      fill="none"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <circle cx="6" cy="12" r="3" />
-      <circle cx="18" cy="6" r="3" />
-      <circle cx="18" cy="18" r="3" />
-      <line x1="8.7" y1="10.7" x2="15.3" y2="7.3" />
-      <line x1="8.7" y1="13.3" x2="15.3" y2="16.7" />
-    </svg>
-  </button>
-
   <dialog id="share_modal" class="modal">
     <div class="modal-box max-w-md">
       <h3 class="text-lg font-bold">Share this view</h3>
@@ -156,10 +129,6 @@ const copy = (url: string, label: string) => {
 </template>
 
 <style scoped lang="scss">
-.share-trigger {
-  color: var(--link-accent);
-}
-
 .share-option {
   display: flex;
   align-items: flex-start;
